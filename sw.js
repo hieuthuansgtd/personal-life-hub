@@ -1,13 +1,8 @@
-const CACHE_NAME = 'plh-marty-v2';
+const CACHE_NAME = 'plh-marty-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './assets/favicon-32x32.png',
-  './assets/apple-touch-icon.png',
-  './assets/logo-navbar.png',
-  './assets/icon-192x192.png',
-  './assets/icon-512x512.png'
+  './manifest.json'
 ];
 
 self.addEventListener('install', event => {
@@ -27,7 +22,6 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Không cache các request gọi API Google Apps Script để luôn lấy dữ liệu mới nhất
   if (event.request.url.includes('script.google.com')) {
     return;
   }
