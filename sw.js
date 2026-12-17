@@ -22,6 +22,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  // Không cache API Google Apps Script để luôn lấy dữ liệu mới nhất
   if (event.request.url.includes('script.google.com')) {
     return;
   }
