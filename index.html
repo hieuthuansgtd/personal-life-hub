@@ -8,16 +8,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#14213D">
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="PLH-Marty | Personal Life Hub">
-    <meta property="og:image" content="./assets/og-image-1200x630.png">
-
     <!-- Logo, Favicon & PWA Icon -->
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
 
     <title>PLH-Marty | Personal Life Hub</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* ================= PLH-MARTY BRAND COLOR PALETTE ================= */
@@ -25,6 +22,7 @@
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
 
+            /* Light Mode */
             --bg: #F5F6F8;
             --surface: #FFFFFF;
             --surface-hover: #E5E5E5;
@@ -44,6 +42,7 @@
         }
 
         [data-theme="dark"] {
+            /* Dark Mode */
             --bg: #000000;
             --surface: #14213D;
             --surface-hover: #1E3056;
@@ -62,7 +61,10 @@
             --brown: #94A3B8;
         }
 
-        * { box-sizing: border-box; }
+        /* ================= BASE & MOBILE OPTIMIZATIONS ================= */
+        * {
+            box-sizing: border-box;
+        }
         body {
             background-color: var(--bg);
             color: var(--text);
@@ -72,21 +74,54 @@
             font-variant-numeric: tabular-nums;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
-        .surface { background-color: var(--surface); border: 1px solid var(--border); }
-        .surface-hover:hover { background-color: var(--surface-hover); }
-        .surface-input { background-color: var(--bg); border: 1px solid var(--border); color: var(--text); }
-        .surface-input:focus { border-color: var(--primary); outline: none; }
-        .text-muted { color: var(--text-muted); }
-        .btn-primary { background-color: var(--primary); color: var(--primary-text); font-weight: 700; }
-        .btn-primary:hover { filter: brightness(1.06); }
-        .btn-soft { background-color: var(--primary-soft); color: var(--primary); border: 1px solid rgba(252, 163, 17, 0.35); }
-        .btn-muted { background-color: var(--surface-hover); color: var(--text); }
-        .progress-gradient { background: linear-gradient(90deg, #14213D 0%, #FCA311 100%); }
-        [data-theme="dark"] .progress-gradient { background: linear-gradient(90deg, #FCA311 0%, #FFD166 100%); }
+
+        .surface {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .surface-hover:hover {
+            background-color: var(--surface-hover);
+        }
+        .surface-input {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .surface-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-text);
+            font-weight: 700;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.06);
+        }
+        .btn-soft {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(252, 163, 17, 0.35);
+        }
+        .btn-muted {
+            background-color: var(--surface-hover);
+            color: var(--text);
+        }
+        .progress-gradient {
+            background: linear-gradient(90deg, #14213D 0%, #FCA311 100%);
+        }
+        [data-theme="dark"] .progress-gradient {
+            background: linear-gradient(90deg, #FCA311 0%, #FFD166 100%);
+        }
 
         .pt-safe { padding-top: max(0.75rem, var(--sat)); }
         .pb-safe-nav { padding-bottom: max(0.5rem, var(--sab)); }
         .pb-content { padding-bottom: calc(4.75rem + var(--sab)); }
+
         ::-webkit-scrollbar { width: 0px; height: 0px; }
 
         .tab-pane { display: none; animation: fadeIn 0.18s ease-out; }
@@ -94,6 +129,14 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sync-spinning {
+            animation: spin 0.8s linear infinite;
         }
 
         .app-header {
@@ -114,7 +157,10 @@
             background: linear-gradient(135deg, #14213D 0%, #0B1324 100%);
             border: 1px solid #253863;
         }
-        .custom-check { accent-color: var(--primary); }
+
+        .custom-check {
+            accent-color: var(--primary);
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -123,7 +169,7 @@
     <header class="app-header sticky top-0 z-30 backdrop-blur-md px-3.5 pb-2.5 pt-safe">
         <div class="max-w-lg mx-auto flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <img src="./assets/navbar-logo-2x.webp" alt="PLH-Marty" class="w-9 h-9 rounded-xl object-cover border" style="border-color: var(--primary);" onerror="this.style.display='none'">
+                <img src="./assets/logo-navbar.png" alt="PLH-Marty" class="w-9 h-9 rounded-xl object-cover border" style="border-color: var(--primary);" onerror="this.style.display='none'">
                 <div>
                     <h1 id="headerTitle" class="text-base font-bold tracking-tight leading-tight">
                         Lịch hằng ngày
@@ -133,17 +179,22 @@
                     </p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <!-- Sync Button -->
-                <button id="btnSync" onclick="loadFromSheet(true)" title="Đồng bộ từ Google Sheet" class="p-2 rounded-lg surface-hover active:scale-95 transition text-muted">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <div class="flex items-center gap-1">
+                <!-- Manual Sync Button -->
+                <button id="btnSync" onclick="pullFromServer(true)" title="Đồng bộ 2 chiều" class="p-2 rounded-lg surface-hover active:scale-95 transition text-muted">
+                    <svg id="iconSync" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                    </svg>
                 </button>
                 <!-- Toggle Theme -->
                 <button id="btnTheme" title="Đổi giao diện Sáng/Tối" class="p-2 rounded-lg surface-hover active:scale-95 transition">
                     <svg id="iconSun" class="w-4 h-4 hidden" style="color: var(--primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                     <svg id="iconMoon" class="w-4 h-4" style="color: var(--brand-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
-                <!-- Settings -->
+                <!-- Settings / Backup Modal Trigger -->
                 <button id="btnSettings" title="Cài đặt & Sao lưu" class="p-2 rounded-lg surface-hover active:scale-95 transition text-muted">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="3"/>
@@ -262,31 +313,28 @@
 
     <!-- ================= MODALS ================= -->
 
-    <!-- Modal: Task -->
+    <!-- Modal: Task Add/Edit -->
     <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
         <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
             <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold">Thêm công việc mới</h2>
+                <h2 id="taskModalTitle" class="text-sm font-bold">Thêm công việc mới</h2>
                 <button onclick="closeModal('taskModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="text-[10px] font-semibold text-muted uppercase">Ngày</label>
-                    <input type="date" id="taskDate" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
-                </div>
+            <input type="hidden" id="taskId">
+            <div class="grid grid-cols-3 gap-2">
                 <div>
                     <label class="text-[10px] font-semibold text-muted uppercase">Giờ</label>
                     <input type="time" id="taskTime" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
                 </div>
-            </div>
-            <div>
-                <label class="text-[10px] font-semibold text-muted uppercase">Phân loại</label>
-                <select id="taskCategory" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
-                    <option value="work">Công việc</option>
-                    <option value="workout">Tập luyện</option>
-                    <option value="personal">Cá nhân</option>
-                    <option value="rest">Nghỉ ngơi</option>
-                </select>
+                <div class="col-span-2">
+                    <label class="text-[10px] font-semibold text-muted uppercase">Phân loại</label>
+                    <select id="taskCategory" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                        <option value="work">Công việc</option>
+                        <option value="workout">Tập luyện</option>
+                        <option value="personal">Cá nhân</option>
+                        <option value="rest">Nghỉ ngơi</option>
+                    </select>
+                </div>
             </div>
             <div>
                 <label class="text-[10px] font-semibold text-muted uppercase">Tên công việc</label>
@@ -303,7 +351,7 @@
         </div>
     </div>
 
-    <!-- Modal: Transaction -->
+    <!-- Modal: Transaction Add -->
     <div id="txModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
         <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
             <div class="flex items-center justify-between">
@@ -339,13 +387,14 @@
         </div>
     </div>
 
-    <!-- Modal: Goal -->
+    <!-- Modal: Goal Add/Edit -->
     <div id="goalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
         <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
             <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold">Thêm mục tiêu lớn</h2>
+                <h2 id="goalModalTitle" class="text-sm font-bold">Thêm mục tiêu lớn</h2>
                 <button onclick="closeModal('goalModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
             </div>
+            <input type="hidden" id="goalId">
             <div>
                 <label class="text-[10px] font-semibold text-muted uppercase">Tên mục tiêu</label>
                 <input type="text" id="goalTitle" placeholder="Ví dụ: Chạy Half Marathon 21km" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
@@ -392,40 +441,41 @@
                 <h2 class="text-sm font-bold">Cài đặt & Sao lưu dữ liệu</h2>
                 <button onclick="closeModal('settingsModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
             </div>
-            <p class="text-[11px] text-muted">
-                Dữ liệu được tự động đồng bộ 2 chiều với Google Sheets và lưu đệm offline trên trình duyệt.
+            <p class="text-[11px] text-muted" id="syncStatusText">
+                Dữ liệu được lưu offline trên trình duyệt và tự động đồng bộ 2 chiều khi cấu hình SYNC_URL.
             </p>
             <div class="space-y-2">
-                <button onclick="loadFromSheet(true); closeModal('settingsModal');" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-soft text-xs font-semibold active:scale-95 transition">
-                    Tải lại dữ liệu từ Google Sheet
-                </button>
                 <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-primary text-xs active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Xuất dữ liệu sao lưu (.json)
                 </button>
                 <label class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-muted text-xs font-semibold cursor-pointer active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     Nhập dữ liệu từ file (.json)
                     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
                 </label>
                 <div class="pt-2 flex gap-2" style="border-top: 1px solid var(--border);">
-                    <button onclick="clearAllData()" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background-color: rgba(230, 57, 70, 0.14); color: var(--danger); border: 1px solid rgba(230, 57, 70, 0.3);">Xóa trắng cache</button>
+                    <button onclick="clearAllData()" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background-color: rgba(230, 57, 70, 0.14); color: var(--danger); border: 1px solid rgba(230, 57, 70, 0.3);">Xóa trắng dữ liệu</button>
                     <button onclick="restoreSampleData()" class="flex-1 py-2 rounded-xl btn-muted text-xs font-semibold">Nạp lại mẫu</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast -->
+    <!-- Custom Toast Notification -->
     <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200" style="background-color: var(--primary); color: #000000;">
         Đã lưu!
     </div>
 
     <!-- ================= APPLICATION LOGIC ================= -->
     <script>
-        // >>> DÁN LINK WEB APP APPS SCRIPT (.../exec) CỦA BẠN VÀO ĐÂY <<<
-        const API_URL = "https://script.google.com/macros/s/AKfycbz_If56cAiC3CkjMiK9W8rGUFMv42fwHuBLmQl-BEjLWspwVvti375e8mk6kDkFd3F72Q/exec";
-
         const STORAGE_KEY = 'personal_life_hub_v1';
         const THEME_KEY = 'plh_theme';
+
+        // ================= TWO-WAY SYNC CONFIG =================
+        // Thay link dưới đây bằng URL Web App Google Apps Script (kết thúc bằng /exec)
+        const SYNC_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL';
+        const SYNC_META_KEY = 'plh_last_sync_at';https://script.google.com/macros/s/AKfycbz_If56cAiC3CkjMiK9W8rGUFMv42fwHuBLmQl-BEjLWspwVvti375e8mk6kDkFd3F72Q/exec
 
         const TASK_CATEGORIES = {
             work:     { label: 'Công việc', color: 'var(--accent)',    bg: 'color-mix(in srgb, var(--accent) 16%, transparent)',    border: 'color-mix(in srgb, var(--accent) 35%, transparent)' },
@@ -434,131 +484,155 @@
             rest:     { label: 'Nghỉ ngơi', color: 'var(--brown)',     bg: 'color-mix(in srgb, var(--brown) 18%, transparent)',     border: 'color-mix(in srgb, var(--brown) 35%, transparent)' }
         };
 
-        const EXPENSE_CATS = ['Ăn uống', 'Di chuyển', 'Cà phê', 'Tập luyện', 'Gia đình', 'Hóa đơn', 'Mua sắm', 'Khác'];
-        const INCOME_CATS = ['Lương', 'Thưởng', 'Thu nhập phụ', 'Khác'];
+        const EXPENSE_CATS = ['Ăn uống', 'Di chuyển/Xăng', 'Gia đình', 'Cá nhân/Sức khỏe', 'Khác'];
+        const INCOME_CATS = ['Lương / Thưởng', 'Kinh doanh / Làm thêm', 'Đầu tư', 'Khác'];
         const CAT_COLORS = {
             'Ăn uống': '#FCA311',
-            'Di chuyển': '#60A5FA',
-            'Cà phê': '#D97706',
-            'Tập luyện': '#4ADE80',
-            'Gia đình': '#F472B6',
-            'Hóa đơn': '#EF4444',
-            'Mua sắm': '#A78BFA',
+            'Di chuyển/Xăng': '#60A5FA',
+            'Gia đình': '#4ADE80',
+            'Cá nhân/Sức khỏe': '#F472B6',
             'Khác': '#94A3B8'
         };
 
-        // ================= GOOGLE SHEETS SYNC =================
-        async function syncSheet(action, sheet, record = null, id = null) {
-            if (!API_URL || API_URL.includes("DAN_MA_CUA_BAN")) return;
-            try {
-                await fetch(API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action, sheet, record, id })
-                });
-            } catch (err) {
-                console.error("Lỗi đồng bộ Sheet:", err);
-                showToast("Chưa đồng bộ được lên Sheet!");
-            }
-        }
-
-        async function loadFromSheet(showNotify = false) {
-            if (!API_URL || API_URL.includes("DAN_MA_CUA_BAN")) return;
-            try {
-                if (showNotify) showToast("Đang đồng bộ...");
-                const res = await fetch(API_URL);
-                const json = await res.json();
-                if (!json.ok || !json.data) return;
-
-                const d = json.data;
-                if (Array.isArray(d.Lich_Hang_Ngay)) {
-                    const labelToKey = { 'Công việc': 'work', 'Tập luyện': 'workout', 'Cá nhân': 'personal', 'Nghỉ ngơi': 'rest' };
-                    state.tasks = d.Lich_Hang_Ngay.map(r => ({
-                        id: String(r.id),
-                        date: String(r.ngay || '').slice(0, 10),
-                        time: String(r.gio || '08:00').slice(0, 5),
-                        title: r.tieu_de || '',
-                        category: labelToKey[r.nhom] || 'personal',
-                        note: r.ghi_chu || '',
-                        done: String(r.trang_thai).toLowerCase() === 'hoàn thành'
-                    }));
-                }
-                if (Array.isArray(d.Thu_Chi)) {
-                    state.transactions = d.Thu_Chi.map(r => ({
-                        id: String(r.id),
-                        date: String(r.ngay || '').slice(0, 10),
-                        type: String(r.loai).toLowerCase() === 'thu' ? 'income' : 'expense',
-                        category: r.hang_muc || 'Khác',
-                        amount: Number(r.so_tien) || 0,
-                        note: r.ghi_chu || ''
-                    }));
-                }
-                if (Array.isArray(d.Muc_Tieu)) {
-                    state.goals = d.Muc_Tieu.map(r => {
-                        const cur = Number(r.hien_tai) || 0;
-                        const tgt = Number(r.muc_tieu_dich) || 1;
-                        return {
-                            id: String(r.id),
-                            title: r.ten_muc_tieu || '',
-                            current: cur,
-                            start: cur > tgt ? cur : 0,
-                            target: tgt,
-                            unit: r.don_vi || '',
-                            deadline: String(r.han_chot || '').slice(0, 10),
-                            step: 1,
-                            reverse: cur > tgt
-                        };
-                    });
-                }
-
-                saveState();
-                renderSchedule();
-                renderFinance();
-                renderGoals();
-                if (showNotify) showToast("Đã đồng bộ với Sheet!");
-            } catch (err) {
-                console.error("Load Sheet error:", err);
-                if (showNotify) showToast("Lỗi tải dữ liệu từ Sheet!");
-            }
-        }
-
-        // ================= UTILS =================
         function toDateStr(d = new Date()) {
             const y = d.getFullYear();
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
         }
-        function formatDisplayDate(dateStr) {
-            if (!dateStr) return '';
-            const parts = dateStr.split('-');
-            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
-        }
+
         function formatVND(num) {
             return new Intl.NumberFormat('vi-VN').format(Math.round(num)) + ' đ';
         }
+
         function genId() {
             return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         }
 
         function getSampleData() {
-            return { tasks: [], transactions: [], goals: [] };
+            const today = toDateStr();
+            const month = today.slice(0, 7);
+            const nextMonth = new Date(); nextMonth.setDate(nextMonth.getDate() + 45);
+            const qEnd = new Date(); qEnd.setDate(qEnd.getDate() + 120);
+
+            return {
+                updatedAt: new Date(0).toISOString(),
+                tasks: [
+                    { id: genId(), date: today, time: '06:00', title: 'Chạy bộ / Gym sáng', category: 'workout', note: '5km nhẹ nhàng Zone 2 + giãn cơ', done: true },
+                    { id: genId(), date: today, time: '08:30', title: 'Họp giao ban cụm Bến Tre', category: 'work', note: 'Rà soát tiến độ tuần và kế hoạch kỹ thuật', done: false },
+                    { id: genId(), date: today, time: '12:00', title: 'Ăn trưa & nghỉ ngắn', category: 'rest', note: 'Hạn chế tinh bột nhanh', done: false },
+                    { id: genId(), date: today, time: '17:30', title: 'Tập luyện thể lực chiều', category: 'workout', note: 'Core & bổ trợ chân 30 phút', done: false },
+                    { id: genId(), date: today, time: '21:00', title: 'Đọc sách / Dành thời gian cho gia đình', category: 'personal', note: 'Tắt điện thoại trước 22h', done: false }
+                ],
+                transactions: [
+                    { id: genId(), type: 'income', amount: 18000000, date: `${month}-05`, category: 'Lương / Thưởng', note: 'Lương tháng' },
+                    { id: genId(), type: 'expense', amount: 4500000, date: `${month}-06`, category: 'Gia đình', note: 'Chi phí sinh hoạt gia đình' },
+                    { id: genId(), type: 'expense', amount: 350000, date: `${month}-08`, category: 'Di chuyển/Xăng', note: 'Đổ xăng xe' },
+                    { id: genId(), type: 'expense', amount: 120000, date: today, category: 'Ăn uống', note: 'Ăn sáng + cà phê' },
+                    { id: genId(), type: 'expense', amount: 850000, date: today, category: 'Cá nhân/Sức khỏe', note: 'Thực phẩm bổ sung tập chạy' }
+                ],
+                goals: [
+                    { id: genId(), title: 'Giảm cân xuống 75kg', deadline: toDateStr(nextMonth), current: 81.5, start: 84, target: 75, step: 0.5, unit: 'kg', reverse: true },
+                    { id: genId(), title: 'Hoàn thành cự ly Half Marathon 21km', deadline: toDateStr(qEnd), current: 12, start: 0, target: 21, step: 1, unit: 'km', reverse: false },
+                    { id: genId(), title: 'Tích lũy quỹ dự phòng', deadline: toDateStr(qEnd), current: 35, start: 0, target: 100, step: 5, unit: 'triệu', reverse: false }
+                ]
+            };
         }
 
         let state = loadState();
         let currentScheduleDate = toDateStr();
         let currentTxType = 'expense';
+        let _pushTimer = null;
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) return JSON.parse(raw);
-            } catch (e) { console.error(e); }
-            return getSampleData();
+            } catch (e) { console.error('Load state error:', e); }
+            const sample = getSampleData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+            return sample;
         }
+
         function saveState() {
+            state.updatedAt = new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            schedulePushSync();
         }
+
+        function setSyncSpinning(active) {
+            const icon = document.getElementById('iconSync');
+            if (icon) icon.classList.toggle('sync-spinning', active);
+        }
+
+        function updateSyncStatusText(msg) {
+            const el = document.getElementById('syncStatusText');
+            if (el) el.textContent = msg;
+        }
+
+        function schedulePushSync() {
+            if (!SYNC_URL || SYNC_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_URL')) return;
+            clearTimeout(_pushTimer);
+            _pushTimer = setTimeout(() => pushToServer(), 800);
+        }
+
+        async function pullFromServer(manual = false) {
+            if (!SYNC_URL || SYNC_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_URL')) {
+                if (manual) showToast('Chưa cấu hình SYNC_URL');
+                return;
+            }
+            setSyncSpinning(true);
+            try {
+                const res = await fetch(`${SYNC_URL}?action=get&t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const remote = await res.json();
+
+                const localTime = new Date(state.updatedAt || 0).getTime();
+                const remoteTime = new Date(remote.updatedAt || 0).getTime();
+
+                if (remoteTime > localTime && remote.tasks && remote.transactions && remote.goals) {
+                    state = remote;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    renderSchedule();
+                    renderFinance();
+                    renderGoals();
+                    if (manual) showToast('Đã tải bản mới nhất!');
+                } else if (localTime > remoteTime) {
+                    await pushToServer();
+                    if (manual) showToast('Đã đẩy bản mới lên!');
+                } else if (manual) {
+                    showToast('Dữ liệu đã đồng bộ!');
+                }
+                const nowStr = new Date().toLocaleTimeString('vi-VN');
+                localStorage.setItem(SYNC_META_KEY, new Date().toISOString());
+                updateSyncStatusText(`Đồng bộ lần cuối lúc ${nowStr}.`);
+            } catch (err) {
+                console.warn('Pull sync lỗi:', err);
+                if (manual) showToast('Không kết nối được server');
+            } finally {
+                setSyncSpinning(false);
+            }
+        }
+
+        async function pushToServer() {
+            if (!SYNC_URL || SYNC_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_URL')) return;
+            setSyncSpinning(true);
+            try {
+                await fetch(SYNC_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'save', payload: state })
+                });
+                const nowStr = new Date().toLocaleTimeString('vi-VN');
+                localStorage.setItem(SYNC_META_KEY, new Date().toISOString());
+                updateSyncStatusText(`Đồng bộ lần cuối lúc ${nowStr}.`);
+            } catch (err) {
+                console.warn('Push sync lỗi:', err);
+            } finally {
+                setSyncSpinning(false);
+            }
+        }
+
         function showToast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg;
@@ -579,6 +653,7 @@
                 localStorage.setItem(THEME_KEY, next);
             });
         }
+
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             document.getElementById('iconSun').classList.toggle('hidden', theme !== 'dark');
@@ -601,6 +676,7 @@
                     });
                     btn.classList.add('active');
                     btn.style.color = 'var(--primary)';
+
                     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
                     document.getElementById('tab-' + tab).classList.add('active');
                     document.getElementById('headerTitle').textContent = titles[tab];
@@ -608,6 +684,7 @@
             });
         }
 
+        // ================= HEADER DATE =================
         function updateHeaderDate() {
             const d = new Date();
             const days = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -615,6 +692,7 @@
                 `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
         }
 
+        // ================= MODALS =================
         function openModal(id) {
             const el = document.getElementById(id);
             el.classList.remove('hidden');
@@ -625,6 +703,7 @@
             el.classList.add('hidden');
             el.classList.remove('flex');
         }
+
         document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
 
         // ================= TAB 1: SCHEDULE =================
@@ -638,6 +717,7 @@
             currentScheduleDate = toDateStr();
             renderSchedule();
         }
+
         function renderSchedule() {
             const today = toDateStr();
             const label = document.getElementById('scheduleDateLabel');
@@ -661,6 +741,7 @@
                 container.innerHTML = `<div class="surface rounded-xl p-6 text-center text-xs text-muted">Chưa có công việc nào trong ngày này.</div>`;
                 return;
             }
+
             container.innerHTML = tasks.map(t => {
                 const cat = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.personal;
                 return `
@@ -668,7 +749,7 @@
                         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="mt-1 w-4 h-4 rounded custom-check cursor-pointer">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[11px] font-bold" style="color: var(--primary);">${formatDisplayDate(t.date)} • ${t.time || '--:--'}</span>
+                                <span class="text-[11px] font-bold" style="color: var(--primary);">${t.time || '--:--'}</span>
                                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="color:${cat.color}; background:${cat.bg}; border:1px solid ${cat.border};">${cat.label}</span>
                             </div>
                             <div class="text-xs font-semibold mt-0.5 ${t.done ? 'line-through' : ''}">${t.title}</div>
@@ -679,62 +760,49 @@
                 `;
             }).join('');
         }
+
         function openTaskModal() {
-            document.getElementById('taskDate').value = currentScheduleDate;
+            document.getElementById('taskId').value = '';
             document.getElementById('taskTime').value = '08:00';
             document.getElementById('taskCategory').value = 'work';
             document.getElementById('taskTitle').value = '';
             document.getElementById('taskNote').value = '';
             openModal('taskModal');
         }
+
         function saveTask() {
             const title = document.getElementById('taskTitle').value.trim();
             if (!title) return showToast('Vui lòng nhập tên công việc!');
-            const catKey = document.getElementById('taskCategory').value;
-            const taskDate = document.getElementById('taskDate').value || currentScheduleDate;
-            const task = {
+            state.tasks.push({
                 id: genId(),
-                date: taskDate,
+                date: currentScheduleDate,
                 time: document.getElementById('taskTime').value || '08:00',
-                category: catKey,
+                category: document.getElementById('taskCategory').value,
                 title,
                 note: document.getElementById('taskNote').value.trim(),
                 done: false
-            };
-            state.tasks.push(task);
-            currentScheduleDate = taskDate;
+            });
             saveState();
             closeModal('taskModal');
             renderSchedule();
             showToast('Đã thêm công việc!');
-
-            syncSheet('add', 'Lich_Hang_Ngay', {
-                id: task.id,
-                ngay: task.date,
-                gio: task.time,
-                tieu_de: task.title,
-                nhom: (TASK_CATEGORIES[catKey] && TASK_CATEGORIES[catKey].label) || 'Cá nhân',
-                trang_thai: 'Chưa xong'
-            });
         }
+
         function toggleTask(id) {
             const t = state.tasks.find(x => x.id === id);
             if (t) {
                 t.done = !t.done;
                 saveState();
                 renderSchedule();
-                syncSheet('update', 'Lich_Hang_Ngay', {
-                    trang_thai: t.done ? 'Hoàn thành' : 'Chưa xong'
-                }, id);
             }
         }
+
         function deleteTask(id) {
             if (!confirm('Xóa công việc này?')) return;
             state.tasks = state.tasks.filter(x => x.id !== id);
             saveState();
             renderSchedule();
             showToast('Đã xóa');
-            syncSheet('delete', 'Lich_Hang_Ngay', null, id);
         }
 
         // ================= TAB 2: FINANCE =================
@@ -752,6 +820,7 @@
             const cats = type === 'expense' ? EXPENSE_CATS : INCOME_CATS;
             document.getElementById('txCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
         }
+
         function openTxModal() {
             document.getElementById('txAmount').value = '';
             document.getElementById('txDate').value = toDateStr();
@@ -759,40 +828,32 @@
             setTxType('expense');
             openModal('txModal');
         }
+
         function saveTx() {
             const amount = Number(document.getElementById('txAmount').value);
             if (!amount || amount <= 0) return showToast('Nhập số tiền hợp lệ!');
-            const tx = {
+            state.transactions.push({
                 id: genId(),
                 type: currentTxType,
                 amount,
                 date: document.getElementById('txDate').value || toDateStr(),
                 category: document.getElementById('txCategory').value,
                 note: document.getElementById('txNote').value.trim()
-            };
-            state.transactions.push(tx);
+            });
             saveState();
             closeModal('txModal');
             renderFinance();
             showToast('Đã lưu giao dịch!');
-
-            syncSheet('add', 'Thu_Chi', {
-                id: tx.id,
-                ngay: tx.date,
-                loai: tx.type === 'income' ? 'Thu' : 'Chi',
-                hang_muc: tx.category,
-                so_tien: tx.amount,
-                ghi_chu: tx.note
-            });
         }
+
         function deleteTx(id) {
             if (!confirm('Xóa giao dịch này?')) return;
             state.transactions = state.transactions.filter(x => x.id !== id);
             saveState();
             renderFinance();
             showToast('Đã xóa');
-            syncSheet('delete', 'Thu_Chi', null, id);
         }
+
         function renderFinance() {
             const monthInput = document.getElementById('financeMonthFilter');
             if (!monthInput.value) monthInput.value = toDateStr().slice(0, 7);
@@ -839,7 +900,7 @@
                 <div class="surface rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-xs font-semibold truncate">${t.note || t.category}</div>
-                        <div class="text-[10px] text-muted">${formatDisplayDate(t.date)} • ${t.category}</div>
+                        <div class="text-[10px] text-muted">${t.date} • ${t.category}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="text-xs font-bold" style="color:${t.type === 'income' ? 'var(--secondary)' : 'var(--danger)'};">
@@ -853,6 +914,7 @@
 
         // ================= TAB 3: GOALS =================
         function openGoalModal() {
+            document.getElementById('goalId').value = '';
             document.getElementById('goalTitle').value = '';
             document.getElementById('goalDeadline').value = toDateStr();
             document.getElementById('goalUnit').value = '';
@@ -862,11 +924,12 @@
             document.getElementById('goalReverse').checked = false;
             openModal('goalModal');
         }
+
         function saveGoal() {
             const title = document.getElementById('goalTitle').value.trim();
             if (!title) return showToast('Vui lòng nhập tên mục tiêu!');
             const current = Number(document.getElementById('goalCurrent').value) || 0;
-            const goal = {
+            state.goals.push({
                 id: genId(),
                 title,
                 deadline: document.getElementById('goalDeadline').value,
@@ -876,38 +939,29 @@
                 target: Number(document.getElementById('goalTarget').value) || 1,
                 step: Number(document.getElementById('goalStep').value) || 1,
                 reverse: document.getElementById('goalReverse').checked
-            };
-            state.goals.push(goal);
+            });
             saveState();
             closeModal('goalModal');
             renderGoals();
             showToast('Đã thêm mục tiêu!');
-
-            syncSheet('add', 'Muc_Tieu', {
-                id: goal.id,
-                ten_muc_tieu: goal.title,
-                hien_tai: goal.current,
-                muc_tieu_dich: goal.target,
-                don_vi: goal.unit,
-                han_chot: goal.deadline
-            });
         }
+
         function stepGoal(id, dir) {
             const g = state.goals.find(x => x.id === id);
             if (!g) return;
             g.current = Math.round((Number(g.current) + dir * (Number(g.step) || 1)) * 100) / 100;
             saveState();
             renderGoals();
-            syncSheet('update', 'Muc_Tieu', { hien_tai: g.current }, id);
         }
+
         function deleteGoal(id) {
             if (!confirm('Xóa mục tiêu này?')) return;
             state.goals = state.goals.filter(x => x.id !== id);
             saveState();
             renderGoals();
             showToast('Đã xóa');
-            syncSheet('delete', 'Muc_Tieu', null, id);
         }
+
         function renderGoals() {
             const list = state.goals || [];
             document.getElementById('goalsCount').textContent = `${list.length} mục tiêu đang theo dõi`;
@@ -931,7 +985,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <div class="text-xs font-bold">${g.title}</div>
-                                <div class="text-[10px] text-muted">Hạn: ${formatDisplayDate(g.deadline) || 'Chưa đặt'}</div>
+                                <div class="text-[10px] text-muted">Hạn: ${g.deadline || 'Chưa đặt'}</div>
                             </div>
                             <button onclick="deleteGoal('${g.id}')" class="text-muted text-sm leading-none">&times;</button>
                         </div>
@@ -962,6 +1016,7 @@
             URL.revokeObjectURL(url);
             showToast('Đã xuất file JSON!');
         }
+
         function importData(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -980,18 +1035,23 @@
             };
             reader.readAsText(file);
         }
+
         function clearAllData() {
-            if (!confirm('Xóa toàn bộ cache trên máy này?')) return;
-            state = { tasks: [], transactions: [], goals: [] };
+            if (!confirm('Xóa toàn bộ dữ liệu hiện tại?')) return;
+            state = { updatedAt: new Date().toISOString(), tasks: [], transactions: [], goals: [] };
             saveState();
             renderSchedule(); renderFinance(); renderGoals();
             closeModal('settingsModal');
-            showToast('Đã xóa cache!');
+            showToast('Đã xóa trắng!');
         }
+
         function restoreSampleData() {
-            if (!confirm('Nạp lại dữ liệu từ Google Sheet?')) return;
-            loadFromSheet(true);
+            if (!confirm('Nạp lại dữ liệu mẫu?')) return;
+            state = getSampleData();
+            saveState();
+            renderSchedule(); renderFinance(); renderGoals();
             closeModal('settingsModal');
+            showToast('Đã nạp dữ liệu mẫu!');
         }
 
         // ================= INIT =================
@@ -1001,7 +1061,14 @@
         renderSchedule();
         renderFinance();
         renderGoals();
-        loadFromSheet(false);
+
+        // Đồng bộ 2 chiều khi mở app & khi quay lại tab
+        pullFromServer();
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                pullFromServer();
+            }
+        });
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(console.error);
