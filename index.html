@@ -464,6 +464,21 @@
 
     <!-- ================= APPLICATION LOGIC ================= -->
     <script>
+        const API_URL = "https://script.google.com/macros/s/DAN_MA_CUA_BAN/exec";
+
+        async function syncSheet(action, sheet, record = null, id = null) {
+            if (!API_URL || API_URL.includes("DAN_MA_CUA_BAN")) return;
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action, sheet, record, id })
+                });
+            } catch (err) {
+                console.error("Lỗi đồng bộ Sheet:", err);
+                showToast("Chưa đồng bộ được lên Sheet!");
+            }
+        }
         const STORAGE_KEY = 'personal_life_hub_v1';
         const THEME_KEY = 'plh_theme';
 
