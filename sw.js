@@ -1,8 +1,13 @@
-const CACHE_NAME = 'life-hub-v1';
+const CACHE_NAME = 'plh-marty-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './assets/favicon-32x32.png',
+  './assets/apple-touch-icon.png',
+  './assets/logo-navbar.png',
+  './assets/icon-192x192.png',
+  './assets/icon-512x512.png'
 ];
 
 self.addEventListener('install', event => {
