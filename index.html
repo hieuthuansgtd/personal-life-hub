@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1A120E">
+    <title>Personal Life Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ================= CUSTOM COLOR PALETTE ================= */
+        :root {
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+
+            /* Light Mode - Tông kem ấm kết hợp Nâu đất & Cam */
+            --bg: #FAF6F1;
+            --surface: #FFFFFF;
+            --surface-hover: #F3ECE2;
+            --border: #E5D9C8;
+            --text: #3A2013;
+            --text-muted: #7C5C49;
+
+            /* Màu chủ đạo từ ảnh mẫu */
+            --primary: #EA5115;
+            --primary-soft: rgba(234, 81, 21, 0.12);
+            --secondary: #D4B445;
+            --sand: #E9C46A;
+            --accent: #7B30A2;
+            --danger: #E61E14;
+            --brown: #6E3B23;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode - Tông nâu đen Espresso sang trọng */
+            --bg: #1A120E;
+            --surface: #261A14;
+            --surface-hover: #33231B;
+            --border: #422D22;
+            --text: #FAF6F1;
+            --text-muted: #BCA595;
+
+            /* Tăng nhẹ độ sáng của các màu nhấn trên nền tối */
+            --primary: #FF6B2B;
+            --primary-soft: rgba(255, 107, 43, 0.18);
+            --secondary: #E8C547;
+            --sand: #F2D27C;
+            --accent: #A04FD0;
+            --danger: #FF3B30;
+            --brown: #8C5135;
+        }
+
+        /* ================= BASE & MOBILE OPTIMIZATIONS ================= */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .surface {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+        }
+        .surface-hover:hover {
+            background-color: var(--surface-hover);
+        }
+        .surface-input {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .surface-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: #FFFFFF;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+        .btn-soft {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(234, 81, 21, 0.25);
+        }
+        .btn-muted {
+            background-color: var(--surface-hover);
+            color: var(--text);
+        }
+        .progress-gradient {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--sand) 100%);
+        }
+
+        .pt-safe { padding-top: max(0.75rem, var(--sat)); }
+        .pb-safe-nav { padding-bottom: max(0.5rem, var(--sab)); }
+        .pb-content { padding-bottom: calc(4.75rem + var(--sab)); }
+
+        /* Hide scrollbars for native app feel */
+        ::-webkit-scrollbar { width: 0px; height: 0px; }
+
+        /* Smooth View Transitions */
+        .tab-pane { display: none; animation: fadeIn 0.18s ease-out; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header & Bottom Nav Glass */
+        .app-header {
+            background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+            border-bottom: 1px solid var(--border);
+        }
+        .app-nav {
+            background-color: color-mix(in srgb, var(--surface) 95%, transparent);
+            border-top: 1px solid var(--border);
+        }
+
+        /* Finance Summary Card */
+        .finance-card {
+            background: linear-gradient(135deg, #261A14 0%, #3A2013 100%);
+            border: 1px solid var(--brown);
+            color: #FAF6F1;
+        }
+        [data-theme="dark"] .finance-card {
+            background: linear-gradient(135deg, #261A14 0%, #1F140E 100%);
+            border: 1px solid var(--border);
+        }
+
+        /* Custom checkbox */
+        .custom-check {
+            accent-color: var(--primary);
+        }
+    </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#EA5115">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body class="min-h-screen">
+
+    <!-- ================= HEADER ================= -->
+    <header class="app-header sticky top-0 z-30 backdrop-blur-md px-3.5 pb-2.5 pt-safe">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div>
+                <h1 id="headerTitle" class="text-base font-bold tracking-tight leading-tight">
+                    Lịch hằng ngày
+                </h1>
+                <p id="headerDate" class="text-[11px] font-medium text-muted">
+                    Đang tải ngày...
+                </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <!-- Toggle Theme -->
+                <button id="btnTheme" title="Đổi giao diện Sáng/Tối" class="p-2 rounded-lg surface-hover active:scale-95 transition">
+                    <svg id="iconSun" class="w-4 h-4 hidden" style="color: var(--sand);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg id="iconMoon" class="w-4 h-4" style="color: var(--brown);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <!-- Settings / Backup Modal Trigger -->
+                <button id="btnSettings" title="Cài đặt & Sao lưu" class="p-2 rounded-lg surface-hover active:scale-95 transition text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="max-w-lg mx-auto px-3 pt-2.5 pb-content">
+
+        <!-- ========== TAB 1: DAILY SCHEDULE ========== -->
+        <section id="tab-schedule" class="tab-pane active space-y-2.5">
+            <!-- Date Picker & Quick Stats Bar -->
+            <div class="surface rounded-xl p-2.5 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1">
+                    <button onclick="changeScheduleDate(-1)" class="p-1.5 rounded-lg btn-muted active:scale-95 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <button onclick="goToday()" id="scheduleDateLabel" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-soft">
+                        Hôm nay
+                    </button>
+                    <button onclick="changeScheduleDate(1)" class="p-1.5 rounded-lg btn-muted active:scale-95 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="text-right">
+                        <div class="text-[10px] uppercase tracking-wider text-muted font-semibold leading-none">Tiến độ</div>
+                        <div id="scheduleStats" class="text-xs font-bold mt-0.5" style="color: var(--primary);">0 / 0 việc</div>
+                    </div>
+                    <button onclick="openTaskModal()" class="p-1.5 rounded-lg btn-primary shadow-sm active:scale-95 transition" title="Thêm việc mới">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thin Progress Bar -->
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
+                <div id="scheduleProgressBar" class="h-full progress-gradient transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Task List Container -->
+            <div id="taskList" class="space-y-1.5"></div>
+        </section>
+
+        <!-- ========== TAB 2: FINANCE (THU - CHI) ========== -->
+        <section id="tab-finance" class="tab-pane space-y-2.5">
+            <!-- Month Filter & Quick Add -->
+            <div class="flex items-center justify-between gap-2">
+                <input type="month" id="financeMonthFilter" onchange="renderFinance()" class="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold outline-none">
+                <button onclick="openTxModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs font-semibold shadow-sm active:scale-95 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    Ghi chép Thu/Chi
+                </button>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="finance-card rounded-xl p-3 shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-medium" style="color: #BCA595;">Số dư ròng tháng</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background-color: rgba(255, 107, 43, 0.2); color: #FF6B2B;">VND</span>
+                </div>
+                <div id="finNet" class="text-xl font-bold tracking-tight mb-2.5" style="color: #FF6B2B;">0 đ</div>
+                <div class="grid grid-cols-2 gap-2 pt-2" style="border-top: 1px solid rgba(229, 217, 200, 0.16);">
+                    <div>
+                        <div class="text-[10px]" style="color: #BCA595;">Tổng Thu</div>
+                        <div id="finIncome" class="text-xs font-bold" style="color: var(--secondary);">+0 đ</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px]" style="color: #BCA595;">Tổng Chi</div>
+                        <div id="finExpense" class="text-xs font-bold" style="color: #FF4D42;">-0 đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown Horizontal Bar Chart -->
+            <div class="surface rounded-xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-bold">Tỷ trọng chi tiêu</h3>
+                    <span class="text-[10px] text-muted">Theo hạng mục</span>
+                </div>
+                <div id="expenseChart" class="space-y-2"></div>
+            </div>
+
+            <!-- Transaction History Grouped by Date -->
+            <div id="txList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ========== TAB 3: BIG GOALS ========== -->
+        <section id="tab-goals" class="tab-pane space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-semibold text-muted" id="goalsCount">0 mục tiêu đang theo dõi</div>
+                <button onclick="openGoalModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs font-semibold shadow-sm active:scale-95 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    Thêm mục tiêu
+                </button>
+            </div>
+            <div id="goalsList" class="space-y-2.5"></div>
+        </section>
+
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION ================= -->
+    <nav class="app-nav fixed bottom-0 left-0 right-0 z-30 backdrop-blur-md pb-safe-nav">
+        <div class="max-w-lg mx-auto grid grid-cols-3">
+            <button data-tab="schedule" class="nav-btn active flex flex-col items-center justify-center py-2 gap-0.5 transition" style="color: var(--primary);">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="text-[10px] font-semibold">Lịch hằng ngày</span>
+            </button>
+            <button data-tab="finance" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 transition text-muted">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                <span class="text-[10px] font-semibold">Tài chính</span>
+            </button>
+            <button data-tab="goals" class="nav-btn flex flex-col items-center justify-center py-2 gap-0.5 transition text-muted">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span class="text-[10px] font-semibold">Mục tiêu lớn</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Modal: Task Add/Edit -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
+            <div class="flex items-center justify-between">
+                <h2 id="taskModalTitle" class="text-sm font-bold">Thêm công việc mới</h2>
+                <button onclick="closeModal('taskModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
+            </div>
+            <input type="hidden" id="taskId">
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Giờ</label>
+                    <input type="time" id="taskTime" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+                <div class="col-span-2">
+                    <label class="text-[10px] font-semibold text-muted uppercase">Phân loại</label>
+                    <select id="taskCategory" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                        <option value="work">Công việc</option>
+                        <option value="workout">Tập luyện</option>
+                        <option value="personal">Cá nhân</option>
+                        <option value="rest">Nghỉ ngơi</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] font-semibold text-muted uppercase">Tên công việc</label>
+                <input type="text" id="taskTitle" placeholder="Ví dụ: Họp giao ban cụm Bến Tre" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+            </div>
+            <div>
+                <label class="text-[10px] font-semibold text-muted uppercase">Ghi chú ngắn (tuỳ chọn)</label>
+                <input type="text" id="taskNote" placeholder="Chi tiết hoặc địa điểm..." class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="closeModal('taskModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
+                <button onclick="saveTask()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu công việc</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Transaction Add -->
+    <div id="txModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold">Ghi chép Thu / Chi</h2>
+                <button onclick="closeModal('txModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl" style="background-color: var(--bg);">
+                <button type="button" id="txTypeExpense" onclick="setTxType('expense')" class="py-1.5 rounded-lg text-xs font-semibold transition">Chi tiền (-)</button>
+                <button type="button" id="txTypeIncome" onclick="setTxType('income')" class="py-1.5 rounded-lg text-xs font-semibold transition">Thu tiền (+)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Số tiền (VND)</label>
+                    <input type="number" id="txAmount" placeholder="50000" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Ngày</label>
+                    <input type="date" id="txDate" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] font-semibold text-muted uppercase">Hạng mục</label>
+                <select id="txCategory" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs"></select>
+            </div>
+            <div>
+                <label class="text-[10px] font-semibold text-muted uppercase">Diễn giải</label>
+                <input type="text" id="txNote" placeholder="Ví dụ: Đổ xăng, Ăn sáng..." class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="closeModal('txModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
+                <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu giao dịch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Goal Add/Edit -->
+    <div id="goalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
+            <div class="flex items-center justify-between">
+                <h2 id="goalModalTitle" class="text-sm font-bold">Thêm mục tiêu lớn</h2>
+                <button onclick="closeModal('goalModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
+            </div>
+            <input type="hidden" id="goalId">
+            <div>
+                <label class="text-[10px] font-semibold text-muted uppercase">Tên mục tiêu</label>
+                <input type="text" id="goalTitle" placeholder="Ví dụ: Chạy Half Marathon 21km" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Hạn chót</label>
+                    <input type="date" id="goalDeadline" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Đơn vị (km, kg, triệu...)</label>
+                    <input type="text" id="goalUnit" placeholder="km" class="w-full mt-1 px-3 py-2 rounded-xl surface-input text-xs">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Hiện tại</label>
+                    <input type="number" step="any" id="goalCurrent" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Đích</label>
+                    <input type="number" step="any" id="goalTarget" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+                <div>
+                    <label class="text-[10px] font-semibold text-muted uppercase">Bước +/-</label>
+                    <input type="number" step="any" id="goalStep" value="1" class="w-full mt-1 px-2.5 py-2 rounded-xl surface-input text-xs">
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="goalReverse" class="rounded custom-check">
+                <label for="goalReverse" class="text-xs text-muted">Mục tiêu giảm dần (VD: giảm cân từ 82 → 75kg)</label>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="closeModal('goalModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
+                <button onclick="saveGoal()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu mục tiêu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Settings / Backup -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 pb-safe-nav">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold">Cài đặt & Sao lưu dữ liệu</h2>
+                <button onclick="closeModal('settingsModal')" class="p-1 rounded-lg text-muted text-lg leading-none">&times;</button>
+            </div>
+            <p class="text-[11px] text-muted">
+                Dữ liệu được lưu hoàn toàn offline trên trình duyệt (localStorage). Hãy thường xuyên xuất file JSON để dự phòng.
+            </p>
+            <div class="space-y-2">
+                <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-primary text-xs font-semibold active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Xuất dữ liệu sao lưu (.json)
+                </button>
+                <label class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-muted text-xs font-semibold cursor-pointer active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Nhập dữ liệu từ file (.json)
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+                <div class="pt-2 flex gap-2" style="border-top: 1px solid var(--border);">
+                    <button onclick="clearAllData()" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background-color: rgba(230, 30, 20, 0.12); color: var(--danger); border: 1px solid rgba(230, 30, 20, 0.25);">Xóa trắng dữ liệu</button>
+                    <button onclick="restoreSampleData()" class="flex-1 py-2 rounded-xl btn-muted text-xs font-semibold">Nạp lại mẫu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-200" style="background-color: var(--primary);">
+        Đã lưu!
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+const API_URL = "https://script.google.com/macros/s/AKfycbz_If56cAiC3CkjMiK9W8rGUFMv42fwHuBLmQl-BEjLWspwVvti375e8mk6kDkFd3F72Q/exec"; // Dạng https://script.google.com/macros/s/.../exec
+    <script>
+        const STORAGE_KEY = 'personal_life_hub_v1';
+        const THEME_KEY = 'plh_theme';
+
+        const TASK_CATEGORIES = {
+            work:     { label: 'Công việc', color: 'var(--accent)', bg: 'color-mix(in srgb, var(--accent) 16%, transparent)', border: 'color-mix(in srgb, var(--accent) 35%, transparent)' },
+            workout:  { label: 'Tập luyện', color: 'var(--primary)', bg: 'var(--primary-soft)', border: 'color-mix(in srgb, var(--primary) 35%, transparent)' },
+            personal: { label: 'Cá nhân',   color: 'var(--sand)',    bg: 'color-mix(in srgb, var(--sand) 18%, transparent)',   border: 'color-mix(in srgb, var(--sand) 40%, transparent)' },
+            rest:     { label: 'Nghỉ ngơi', color: 'var(--brown)',   bg: 'color-mix(in srgb, var(--brown) 18%, transparent)',  border: 'color-mix(in srgb, var(--brown) 35%, transparent)' }
+        };
+
+        const EXPENSE_CATS = ['Ăn uống', 'Di chuyển/Xăng', 'Gia đình', 'Cá nhân/Sức khỏe', 'Khác'];
+        const INCOME_CATS = ['Lương / Thưởng', 'Kinh doanh / Làm thêm', 'Đầu tư', 'Khác'];
+        const CAT_COLORS = {
+            'Ăn uống': 'var(--primary)',
+            'Di chuyển/Xăng': 'var(--accent)',
+            'Gia đình': 'var(--sand)',
+            'Cá nhân/Sức khỏe': 'var(--secondary)',
+            'Khác': 'var(--brown)'
+        };
+
+        function toDateStr(d = new Date()) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatVND(num) {
+            return new Intl.NumberFormat('vi-VN').format(Math.round(num)) + ' đ';
+        }
+
+        function genId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        function getSampleData() {
+            const today = toDateStr();
+            const month = today.slice(0, 7);
+            const nextMonth = new Date(); nextMonth.setDate(nextMonth.getDate() + 45);
+            const qEnd = new Date(); qEnd.setDate(qEnd.getDate() + 120);
+
+            return {
+                tasks: [
+                    { id: genId(), date: today, time: '06:00', title: 'Chạy bộ / Gym sáng', category: 'workout', note: '5km nhẹ nhàng Zone 2 + giãn cơ', done: true },
+                    { id: genId(), date: today, time: '08:30', title: 'Họp giao ban cụm Bến Tre', category: 'work', note: 'Rà soát tiến độ tuần và kế hoạch kỹ thuật', done: false },
+                    { id: genId(), date: today, time: '12:00', title: 'Ăn trưa & nghỉ ngắn', category: 'rest', note: 'Hạn chế tinh bột nhanh', done: false },
+                    { id: genId(), date: today, time: '17:30', title: 'Tập luyện thể lực chiều', category: 'workout', note: 'Core & bổ trợ chân 30 phút', done: false },
+                    { id: genId(), date: today, time: '21:00', title: 'Đọc sách / Dành thời gian cho gia đình', category: 'personal', note: 'Tắt điện thoại trước 22h', done: false }
+                ],
+                transactions: [
+                    { id: genId(), type: 'income', amount: 18000000, date: `${month}-05`, category: 'Lương / Thưởng', note: 'Lương tháng' },
+                    { id: genId(), type: 'expense', amount: 4500000, date: `${month}-06`, category: 'Gia đình', note: 'Chi phí sinh hoạt gia đình' },
+                    { id: genId(), type: 'expense', amount: 350000, date: `${month}-08`, category: 'Di chuyển/Xăng', note: 'Đổ xăng xe' },
+                    { id: genId(), type: 'expense', amount: 120000, date: today, category: 'Ăn uống', note: 'Ăn sáng + cà phê' },
+                    { id: genId(), type: 'expense', amount: 850000, date: today, category: 'Cá nhân/Sức khỏe', note: 'Thực phẩm bổ sung tập chạy' }
+                ],
+                goals: [
+                    { id: genId(), title: 'Giảm cân xuống 75kg', deadline: toDateStr(nextMonth), current: 81.5, start: 84, target: 75, step: 0.5, unit: 'kg', reverse: true },
+                    { id: genId(), title: 'Hoàn thành cự ly Half Marathon 21km', deadline: toDateStr(qEnd), current: 12, start: 0, target: 21, step: 1, unit: 'km', reverse: false },
+                    { id: genId(), title: 'Tích lũy quỹ dự phòng', deadline: toDateStr(qEnd), current: 35, start: 0, target: 100, step: 5, unit: 'triệu', reverse: false }
+                ]
+            };
+        }
+
+        let state = loadState();
+        let currentScheduleDate = toDateStr();
+        let currentTxType = 'expense';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) { console.error('Load state error:', e); }
+            const sample = getSampleData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+            return sample;
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'pointer-events-none');
+            }, 1800);
+        }
+
+        // ================= THEME =================
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY) || 'dark';
+            applyTheme(saved);
+            document.getElementById('btnTheme').addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+            });
+        }
+        function applyTheme(mode) {
+            document.documentElement.setAttribute('data-theme', mode);
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (mode === 'dark') {
+                document.getElementById('iconMoon').classList.add('hidden');
+                document.getElementById('iconSun').classList.remove('hidden');
+                if (metaTheme) metaTheme.setAttribute('content', '#1A120E');
+            } else {
+                document.getElementById('iconSun').classList.add('hidden');
+                document.getElementById('iconMoon').classList.remove('hidden');
+                if (metaTheme) metaTheme.setAttribute('content', '#FAF6F1');
+            }
+            localStorage.setItem(THEME_KEY, mode);
+        }
+
+        // ================= HEADER & TABS =================
+        function updateHeaderDate() {
+            const d = new Date();
+            const days = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            document.getElementById('headerDate').textContent = `${days[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+        }
+
+        function initTabs() {
+            const titles = {
+                schedule: 'Lịch hằng ngày',
+                finance: 'Tài chính (Thu - Chi)',
+                goals: 'Các mục tiêu lớn'
+            };
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.dataset.tab;
+                    document.querySelectorAll('.nav-btn').forEach(b => {
+                        b.style.color = '';
+                        b.classList.add('text-muted');
+                    });
+                    btn.classList.remove('text-muted');
+                    btn.style.color = 'var(--primary)';
+
+                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                    document.getElementById(`tab-${tab}`).classList.add('active');
+                    document.getElementById('headerTitle').textContent = titles[tab];
+                });
+            });
+        }
+
+        // ================= TAB 1: DAILY SCHEDULE =================
+        function changeScheduleDate(delta) {
+            const d = new Date(currentScheduleDate + 'T00:00:00');
+            d.setDate(d.getDate() + delta);
+            currentScheduleDate = toDateStr(d);
+            renderSchedule();
+        }
+        function goToday() {
+            currentScheduleDate = toDateStr();
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            const today = toDateStr();
+            const label = document.getElementById('scheduleDateLabel');
+            if (currentScheduleDate === today) {
+                label.textContent = 'Hôm nay';
+            } else {
+                const [, m, d] = currentScheduleDate.split('-');
+                label.textContent = `Ngày ${d}/${m}`;
+            }
+
+            const tasks = state.tasks
+                .filter(t => t.date === currentScheduleDate)
+                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+            const doneCount = tasks.filter(t => t.done).length;
+            const total = tasks.length;
+            document.getElementById('scheduleStats').textContent = `${doneCount} / ${total} việc`;
+            document.getElementById('scheduleProgressBar').style.width = total ? `${Math.round((doneCount / total) * 100)}%` : '0%';
+
+            const container = document.getElementById('taskList');
+            if (!tasks.length) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Chưa có lịch cho ngày này. Nhấn + để thêm.</div>`;
+                return;
+            }
+
+            container.innerHTML = tasks.map(t => {
+                const cat = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.personal;
+                return `
+                <div class="surface rounded-xl px-2.5 py-2 flex items-start gap-2.5 transition">
+                    <label class="mt-0.5 flex items-center cursor-pointer">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="custom-check w-4 h-4 rounded cursor-pointer">
+                    </label>
+                    <div class="flex-1 min-w-0 ${t.done ? 'line-through opacity-50' : ''}">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface-hover); color: var(--text);">${t.time || '--:--'}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: ${cat.bg}; color: ${cat.color}; border: 1px solid ${cat.border};">${cat.label}</span>
+                        </div>
+                        <div class="text-xs font-semibold mt-1 break-words">${t.title}</div>
+                        ${t.note ? `<div class="text-[11px] text-muted mt-0.5 truncate">${t.note}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-muted surface-hover" title="Sửa">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </button>
+                        <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg surface-hover" style="color: var(--danger);" title="Xóa">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleTask(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (t) { t.done = !t.done; saveState(); renderSchedule(); }
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            saveState(); renderSchedule(); showToast('Đã xóa công việc');
+        }
+
+        function openTaskModal(id = '') {
+            document.getElementById('taskId').value = id;
+            if (id) {
+                const t = state.tasks.find(x => x.id === id);
+                if (!t) return;
+                document.getElementById('taskModalTitle').textContent = 'Chỉnh sửa công việc';
+                document.getElementById('taskTime').value = t.time || '';
+                document.getElementById('taskCategory').value = t.category || 'work';
+                document.getElementById('taskTitle').value = t.title;
+                document.getElementById('taskNote').value = t.note || '';
+            } else {
+                document.getElementById('taskModalTitle').textContent = 'Thêm công việc mới';
+                document.getElementById('taskTime').value = '08:00';
+                document.getElementById('taskCategory').value = 'work';
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskNote').value = '';
+            }
+            openModal('taskModal');
+        }
+
+        function saveTask() {
+            const id = document.getElementById('taskId').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) return showToast('Vui lòng nhập tên công việc');
+            const payload = {
+                time: document.getElementById('taskTime').value,
+                category: document.getElementById('taskCategory').value,
+                title,
+                note: document.getElementById('taskNote').value.trim()
+            };
+            if (id) {
+                const idx = state.tasks.findIndex(x => x.id === id);
+                if (idx > -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
+            } else {
+                state.tasks.push({ id: genId(), date: currentScheduleDate, done: false, ...payload });
+            }
+            saveState(); closeModal('taskModal'); renderSchedule(); showToast('Đã lưu công việc');
+        }
+
+        // ================= TAB 2: FINANCE =================
+        function initFinance() {
+            document.getElementById('financeMonthFilter').value = toDateStr().slice(0, 7);
+            setTxType('expense');
+        }
+
+        function setTxType(type) {
+            currentTxType = type;
+            const btnExp = document.getElementById('txTypeExpense');
+            const btnInc = document.getElementById('txTypeIncome');
+            if (type === 'expense') {
+                btnExp.style.backgroundColor = 'var(--danger)';
+                btnExp.style.color = '#FFFFFF';
+                btnInc.style.backgroundColor = 'transparent';
+                btnInc.style.color = 'var(--text-muted)';
+                document.getElementById('txCategory').innerHTML = EXPENSE_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+            } else {
+                btnInc.style.backgroundColor = 'var(--secondary)';
+                btnInc.style.color = '#1A120E';
+                btnExp.style.backgroundColor = 'transparent';
+                btnExp.style.color = 'var(--text-muted)';
+                document.getElementById('txCategory').innerHTML = INCOME_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+        }
+
+        function openTxModal() {
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txDate').value = toDateStr();
+            document.getElementById('txNote').value = '';
+            setTxType('expense');
+            openModal('txModal');
+        }
+
+        function saveTx() {
+            const amount = Number(document.getElementById('txAmount').value);
+            if (!amount || amount <= 0) return showToast('Vui lòng nhập số tiền hợp lệ');
+            const date = document.getElementById('txDate').value || toDateStr();
+            state.transactions.push({
+                id: genId(),
+                type: currentTxType,
+                amount,
+                date,
+                category: document.getElementById('txCategory').value,
+                note: document.getElementById('txNote').value.trim() || document.getElementById('txCategory').value
+            });
+            saveState(); closeModal('txModal');
+            document.getElementById('financeMonthFilter').value = date.slice(0, 7);
+            renderFinance();
+            showToast('Đã ghi nhận giao dịch');
+        }
+
+        function deleteTx(id) {
+            state.transactions = state.transactions.filter(x => x.id !== id);
+            saveState(); renderFinance(); showToast('Đã xóa giao dịch');
+        }
+
+        function renderFinance() {
+            const month = document.getElementById('financeMonthFilter').value;
+            const list = state.transactions
+                .filter(t => t.date.startsWith(month))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            let inc = 0, exp = 0;
+            const catTotals = {};
+            EXPENSE_CATS.forEach(c => catTotals[c] = 0);
+
+            list.forEach(t => {
+                if (t.type === 'income') inc += t.amount;
+                else {
+                    exp += t.amount;
+                    catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+                }
+            });
+
+            const net = inc - exp;
+            const netEl = document.getElementById('finNet');
+            netEl.textContent = (net >= 0 ? '' : '-') + formatVND(Math.abs(net));
+            netEl.style.color = net >= 0 ? 'var(--primary)' : '#FF4D42';
+            document.getElementById('finIncome').textContent = '+' + formatVND(inc);
+            document.getElementById('finExpense').textContent = '-' + formatVND(exp);
+
+            // Render Bar Chart
+            const chartEl = document.getElementById('expenseChart');
+            if (exp === 0) {
+                chartEl.innerHTML = `<div class="text-[11px] text-muted text-center py-2">Chưa có khoản chi nào trong tháng này</div>`;
+            } else {
+                const sortedCats = Object.entries(catTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+                chartEl.innerHTML = sortedCats.map(([cat, val]) => {
+                    const pct = Math.round((val / exp) * 100);
+                    const color = CAT_COLORS[cat] || 'var(--primary)';
+                    return `
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-0.5">
+                            <span class="font-medium">${cat}</span>
+                            <span class="font-semibold text-muted">${formatVND(val)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
+                            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Group transactions by date
+            const txList = document.getElementById('txList');
+            if (!list.length) {
+                txList.innerHTML = `<div class="text-center py-6 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Không có giao dịch trong tháng ${month}</div>`;
+                return;
+            }
+            const grouped = {};
+            list.forEach(t => { (grouped[t.date] ||= []).push(t); });
+
+            txList.innerHTML = Object.entries(grouped).map(([date, items]) => {
+                const [, m, d] = date.split('-');
+                const rows = items.map((t, idx) => `
+                    <div class="flex items-center justify-between py-2 gap-2" style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''}">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold truncate">${t.note}</div>
+                            <div class="text-[10px] text-muted">${t.category}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-bold" style="color: ${t.type === 'income' ? 'var(--secondary)' : 'var(--danger)'};">
+                                ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
+                            </span>
+                            <button onclick="deleteTx('${t.id}')" class="p-1 text-muted" style="--hover-color: var(--danger);" title="Xóa">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                    </div>`).join('');
+                return `
+                <div class="surface rounded-xl px-3 py-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-muted pb-1">Ngày ${d}/${m}</div>
+                    ${rows}
+                </div>`;
+            }).join('');
+        }
+
+        // ================= TAB 3: BIG GOALS =================
+        function renderGoals() {
+            const list = state.goals;
+            document.getElementById('goalsCount').textContent = `${list.length} mục tiêu đang theo dõi`;
+            const container = document.getElementById('goalsList');
+            if (!list.length) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Chưa có mục tiêu lớn. Nhấn "Thêm mục tiêu" để bắt đầu.</div>`;
+                return;
+            }
+
+            const today = new Date(toDateStr() + 'T00:00:00');
+            container.innerHTML = list.map(g => {
+                const dead = new Date(g.deadline + 'T00:00:00');
+                const daysLeft = Math.ceil((dead - today) / (1000 * 60 * 60 * 24));
+                const daysBadge = daysLeft >= 0
+                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: var(--primary-soft); color: var(--primary);">Còn ${daysLeft} ngày</span>`
+                    : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: rgba(230, 30, 20, 0.14); color: var(--danger);">Quá hạn ${Math.abs(daysLeft)} ngày</span>`;
+
+                let pct = 0;
+                if (g.reverse) {
+                    const start = g.start ?? g.current;
+                    const totalDiff = start - g.target;
+                    pct = totalDiff > 0 ? ((start - g.current) / totalDiff) * 100 : (g.current <= g.target ? 100 : 0);
+                } else {
+                    pct = g.target > 0 ? (g.current / g.target) * 100 : 0;
+                }
+                pct = Math.max(0, Math.min(100, Math.round(pct)));
+
+                return `
+                <div class="surface rounded-xl p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="text-xs font-bold leading-snug">${g.title}</h3>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="text-[10px] text-muted">Hạn: ${g.deadline.split('-').reverse().join('/')}</span>
+                                ${daysBadge}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button onclick="openGoalModal('${g.id}')" class="p-1 text-muted surface-hover rounded" title="Sửa">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </button>
+                            <button onclick="deleteGoal('${g.id}')" class="p-1 surface-hover rounded" style="color: var(--danger);" title="Xóa">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-semibold">${g.current} / ${g.target} ${g.unit || ''}</span>
+                            <span class="font-bold" style="color: var(--primary);">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
+                            <div class="h-full progress-gradient rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                        <button onclick="adjustGoal('${g.id}', -1)" class="w-8 h-7 rounded-lg btn-muted text-xs font-bold active:scale-95 transition">-</button>
+                        <input type="number" step="any" value="${g.current}" onchange="setGoalCurrent('${g.id}', this.value)" class="w-16 h-7 text-center rounded-lg surface-input text-xs font-semibold">
+                        <button onclick="adjustGoal('${g.id}', 1)" class="w-8 h-7 rounded-lg btn-primary text-xs font-bold active:scale-95 transition">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function adjustGoal(id, dir) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            const step = Number(g.step) || 1;
+            g.current = Math.round((Number(g.current) + dir * step) * 100) / 100;
+            if (!g.reverse && g.current < 0) g.current = 0;
+            saveState(); renderGoals();
+        }
+
+        function setGoalCurrent(id, val) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            const num = Number(val);
+            if (!isNaN(num)) { g.current = num; saveState(); renderGoals(); }
+        }
+
+        function deleteGoal(id) {
+            state.goals = state.goals.filter(x => x.id !== id);
+            saveState(); renderGoals(); showToast('Đã xóa mục tiêu');
+        }
+
+        function openGoalModal(id = '') {
+            document.getElementById('goalId').value = id;
+            if (id) {
+                const g = state.goals.find(x => x.id === id);
+                if (!g) return;
+                document.getElementById('goalModalTitle').textContent = 'Chỉnh sửa mục tiêu';
+                document.getElementById('goalTitle').value = g.title;
+                document.getElementById('goalDeadline').value = g.deadline;
+                document.getElementById('goalUnit').value = g.unit || '';
+                document.getElementById('goalCurrent').value = g.current;
+                document.getElementById('goalTarget').value = g.target;
+                document.getElementById('goalStep').value = g.step || 1;
+                document.getElementById('goalReverse').checked = !!g.reverse;
+            } else {
+                const next = new Date(); next.setDate(next.getDate() + 60);
+                document.getElementById('goalModalTitle').textContent = 'Thêm mục tiêu lớn';
+                document.getElementById('goalTitle').value = '';
+                document.getElementById('goalDeadline').value = toDateStr(next);
+                document.getElementById('goalUnit').value = '';
+                document.getElementById('goalCurrent').value = 0;
+                document.getElementById('goalTarget').value = 100;
+                document.getElementById('goalStep').value = 1;
+                document.getElementById('goalReverse').checked = false;
+            }
+            openModal('goalModal');
+        }
+
+        function saveGoal() {
+            const id = document.getElementById('goalId').value;
+            const title = document.getElementById('goalTitle').value.trim();
+            if (!title) return showToast('Vui lòng nhập tên mục tiêu');
+            const current = Number(document.getElementById('goalCurrent').value) || 0;
+            const target = Number(document.getElementById('goalTarget').value) || 0;
+            const payload = {
+                title,
+                deadline: document.getElementById('goalDeadline').value || toDateStr(),
+                unit: document.getElementById('goalUnit').value.trim(),
+                current,
+                target,
+                step: Number(document.getElementById('goalStep').value) || 1,
+                reverse: document.getElementById('goalReverse').checked
+            };
+            if (id) {
+                const idx = state.goals.findIndex(x => x.id === id);
+                if (idx > -1) state.goals[idx] = { ...state.goals[idx], ...payload };
+            } else {
+                state.goals.push({ id: genId(), start: current, ...payload });
+            }
+            saveState(); closeModal('goalModal'); renderGoals(); showToast('Đã lưu mục tiêu');
+        }
+
+        // ================= BACKUP / RESTORE =================
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `personal-life-hub-${toDateStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file JSON');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed.tasks) && Array.isArray(parsed.transactions) && Array.isArray(parsed.goals)) {
+                        state = parsed;
+                        saveState();
+                        renderAll();
+                        closeModal('settingsModal');
+                        showToast('Đã khôi phục dữ liệu thành công');
+                    } else {
+                        showToast('File JSON không đúng định dạng');
+                    }
+                } catch {
+                    showToast('Lỗi đọc file JSON');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function clearAllData() {
+            state = { tasks: [], transactions: [], goals: [] };
+            saveState(); renderAll(); closeModal('settingsModal');
+            showToast('Đã xóa trắng toàn bộ dữ liệu');
+        }
+
+        function restoreSampleData() {
+            state = getSampleData();
+            saveState(); renderAll(); closeModal('settingsModal');
+            showToast('Đã nạp lại dữ liệu mẫu');
+        }
+
+        // ================= MODAL HELPERS =================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+
+        // ================= BOOT =================
+        function renderAll() {
+            renderSchedule();
+            renderFinance();
+            renderGoals();
+        }
+
+        initTheme();
+        updateHeaderDate();
+        initTabs();
+        initFinance();
+        renderAll();
+    </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+</script>
+</body>
+</html>
