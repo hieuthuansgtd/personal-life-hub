@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#1A120E">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#EA5115">
+    <link rel="manifest" href="./manifest.json">
     <title>Personal Life Hub</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -146,9 +148,6 @@
             accent-color: var(--primary);
         }
     </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#EA5115">
-<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body class="min-h-screen">
 
@@ -257,8 +256,8 @@
                 <div id="expenseChart" class="space-y-2"></div>
             </div>
 
-            <!-- Transaction History Grouped by Date -->
-            <div id="txList" class="space-y-2.5"></div>
+            <!-- Transaction History -->
+            <div id="txList" class="space-y-2"></div>
         </section>
 
         <!-- ========== TAB 3: BIG GOALS ========== -->
@@ -540,7 +539,7 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
                 el.classList.add('opacity-0', 'pointer-events-none');
-            }, 1800);
+            }, 1500);
         }
 
         // ================= THEME =================
@@ -550,31 +549,18 @@
             document.getElementById('btnTheme').addEventListener('click', () => {
                 const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
                 applyTheme(next);
+                localStorage.setItem(THEME_KEY, next);
             });
         }
-        function applyTheme(mode) {
-            document.documentElement.setAttribute('data-theme', mode);
-            const metaTheme = document.querySelector('meta[name="theme-color"]');
-            if (mode === 'dark') {
-                document.getElementById('iconMoon').classList.add('hidden');
-                document.getElementById('iconSun').classList.remove('hidden');
-                if (metaTheme) metaTheme.setAttribute('content', '#1A120E');
-            } else {
-                document.getElementById('iconSun').classList.add('hidden');
-                document.getElementById('iconMoon').classList.remove('hidden');
-                if (metaTheme) metaTheme.setAttribute('content', '#FAF6F1');
-            }
-            localStorage.setItem(THEME_KEY, mode);
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('iconSun').classList.toggle('hidden', theme !== 'dark');
+            document.getElementById('iconMoon').classList.toggle('hidden', theme === 'dark');
         }
 
-        // ================= HEADER & TABS =================
-        function updateHeaderDate() {
-            const d = new Date();
-            const days = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-            document.getElementById('headerDate').textContent = `${days[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-        }
-
-        function initTabs() {
+        // ================= NAVIGATION =================
+        function initNav() {
             const titles = {
                 schedule: 'Lịch hằng ngày',
                 finance: 'Tài chính (Thu - Chi)',
@@ -584,20 +570,42 @@
                 btn.addEventListener('click', () => {
                     const tab = btn.dataset.tab;
                     document.querySelectorAll('.nav-btn').forEach(b => {
-                        b.style.color = '';
-                        b.classList.add('text-muted');
+                        b.classList.remove('active');
+                        b.style.color = 'var(--text-muted)';
                     });
-                    btn.classList.remove('text-muted');
+                    btn.classList.add('active');
                     btn.style.color = 'var(--primary)';
 
                     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-                    document.getElementById(`tab-${tab}`).classList.add('active');
+                    document.getElementById('tab-' + tab).classList.add('active');
                     document.getElementById('headerTitle').textContent = titles[tab];
                 });
             });
         }
 
-        // ================= TAB 1: DAILY SCHEDULE =================
+        // ================= HEADER DATE =================
+        function updateHeaderDate() {
+            const d = new Date();
+            const days = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            document.getElementById('headerDate').textContent =
+                `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        // ================= MODALS =================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+
+        // ================= TAB 1: SCHEDULE =================
         function changeScheduleDate(delta) {
             const d = new Date(currentScheduleDate + 'T00:00:00');
             d.setDate(d.getDate() + delta);
@@ -612,127 +620,104 @@
         function renderSchedule() {
             const today = toDateStr();
             const label = document.getElementById('scheduleDateLabel');
-            if (currentScheduleDate === today) {
-                label.textContent = 'Hôm nay';
-            } else {
-                const [, m, d] = currentScheduleDate.split('-');
-                label.textContent = `Ngày ${d}/${m}`;
+            if (currentScheduleDate === today) label.textContent = 'Hôm nay';
+            else {
+                const [, m, day] = currentScheduleDate.split('-');
+                label.textContent = `${day}/${m}`;
             }
 
-            const tasks = state.tasks
+            const tasks = (state.tasks || [])
                 .filter(t => t.date === currentScheduleDate)
-                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+                .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
             const doneCount = tasks.filter(t => t.done).length;
             const total = tasks.length;
             document.getElementById('scheduleStats').textContent = `${doneCount} / ${total} việc`;
-            document.getElementById('scheduleProgressBar').style.width = total ? `${Math.round((doneCount / total) * 100)}%` : '0%';
+            document.getElementById('scheduleProgressBar').style.width = total ? `${Math.round(doneCount / total * 100)}%` : '0%';
 
             const container = document.getElementById('taskList');
             if (!tasks.length) {
-                container.innerHTML = `<div class="text-center py-8 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Chưa có lịch cho ngày này. Nhấn + để thêm.</div>`;
+                container.innerHTML = `<div class="surface rounded-xl p-6 text-center text-xs text-muted">Chưa có công việc nào trong ngày này.</div>`;
                 return;
             }
 
             container.innerHTML = tasks.map(t => {
                 const cat = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.personal;
                 return `
-                <div class="surface rounded-xl px-2.5 py-2 flex items-start gap-2.5 transition">
-                    <label class="mt-0.5 flex items-center cursor-pointer">
-                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="custom-check w-4 h-4 rounded cursor-pointer">
-                    </label>
-                    <div class="flex-1 min-w-0 ${t.done ? 'line-through opacity-50' : ''}">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface-hover); color: var(--text);">${t.time || '--:--'}</span>
-                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: ${cat.bg}; color: ${cat.color}; border: 1px solid ${cat.border};">${cat.label}</span>
+                    <div class="surface rounded-xl p-2.5 flex items-start gap-2.5 ${t.done ? 'opacity-60' : ''}">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="mt-1 w-4 h-4 rounded custom-check cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-bold" style="color: var(--primary);">${t.time || '--:--'}</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="color:${cat.color}; background:${cat.bg}; border:1px solid ${cat.border};">${cat.label}</span>
+                            </div>
+                            <div class="text-xs font-semibold mt-0.5 ${t.done ? 'line-through' : ''}">${t.title}</div>
+                            ${t.note ? `<div class="text-[11px] text-muted mt-0.5">${t.note}</div>` : ''}
                         </div>
-                        <div class="text-xs font-semibold mt-1 break-words">${t.title}</div>
-                        ${t.note ? `<div class="text-[11px] text-muted mt-0.5 truncate">${t.note}</div>` : ''}
+                        <button onclick="deleteTask('${t.id}')" class="p-1 text-muted hover:text-red-500 text-sm leading-none">&times;</button>
                     </div>
-                    <div class="flex items-center gap-0.5 shrink-0">
-                        <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-muted surface-hover" title="Sửa">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        </button>
-                        <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg surface-hover" style="color: var(--danger);" title="Xóa">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                        </button>
-                    </div>
-                </div>`;
+                `;
             }).join('');
         }
 
-        function toggleTask(id) {
-            const t = state.tasks.find(x => x.id === id);
-            if (t) { t.done = !t.done; saveState(); renderSchedule(); }
-        }
-
-        function deleteTask(id) {
-            state.tasks = state.tasks.filter(x => x.id !== id);
-            saveState(); renderSchedule(); showToast('Đã xóa công việc');
-        }
-
-        function openTaskModal(id = '') {
-            document.getElementById('taskId').value = id;
-            if (id) {
-                const t = state.tasks.find(x => x.id === id);
-                if (!t) return;
-                document.getElementById('taskModalTitle').textContent = 'Chỉnh sửa công việc';
-                document.getElementById('taskTime').value = t.time || '';
-                document.getElementById('taskCategory').value = t.category || 'work';
-                document.getElementById('taskTitle').value = t.title;
-                document.getElementById('taskNote').value = t.note || '';
-            } else {
-                document.getElementById('taskModalTitle').textContent = 'Thêm công việc mới';
-                document.getElementById('taskTime').value = '08:00';
-                document.getElementById('taskCategory').value = 'work';
-                document.getElementById('taskTitle').value = '';
-                document.getElementById('taskNote').value = '';
-            }
+        function openTaskModal() {
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskTime').value = '08:00';
+            document.getElementById('taskCategory').value = 'work';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskNote').value = '';
             openModal('taskModal');
         }
 
         function saveTask() {
-            const id = document.getElementById('taskId').value;
             const title = document.getElementById('taskTitle').value.trim();
-            if (!title) return showToast('Vui lòng nhập tên công việc');
-            const payload = {
-                time: document.getElementById('taskTime').value,
+            if (!title) return showToast('Vui lòng nhập tên công việc!');
+            state.tasks.push({
+                id: genId(),
+                date: currentScheduleDate,
+                time: document.getElementById('taskTime').value || '08:00',
                 category: document.getElementById('taskCategory').value,
                 title,
-                note: document.getElementById('taskNote').value.trim()
-            };
-            if (id) {
-                const idx = state.tasks.findIndex(x => x.id === id);
-                if (idx > -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
-            } else {
-                state.tasks.push({ id: genId(), date: currentScheduleDate, done: false, ...payload });
+                note: document.getElementById('taskNote').value.trim(),
+                done: false
+            });
+            saveState();
+            closeModal('taskModal');
+            renderSchedule();
+            showToast('Đã thêm công việc!');
+        }
+
+        function toggleTask(id) {
+            const t = state.tasks.find(x => x.id === id);
+            if (t) {
+                t.done = !t.done;
+                saveState();
+                renderSchedule();
             }
-            saveState(); closeModal('taskModal'); renderSchedule(); showToast('Đã lưu công việc');
+        }
+
+        function deleteTask(id) {
+            if (!confirm('Xóa công việc này?')) return;
+            state.tasks = state.tasks.filter(x => x.id !== id);
+            saveState();
+            renderSchedule();
+            showToast('Đã xóa');
         }
 
         // ================= TAB 2: FINANCE =================
-        function initFinance() {
-            document.getElementById('financeMonthFilter').value = toDateStr().slice(0, 7);
-            setTxType('expense');
-        }
-
         function setTxType(type) {
             currentTxType = type;
-            const btnExp = document.getElementById('txTypeExpense');
-            const btnInc = document.getElementById('txTypeIncome');
+            const expBtn = document.getElementById('txTypeExpense');
+            const incBtn = document.getElementById('txTypeIncome');
             if (type === 'expense') {
-                btnExp.style.backgroundColor = 'var(--danger)';
-                btnExp.style.color = '#FFFFFF';
-                btnInc.style.backgroundColor = 'transparent';
-                btnInc.style.color = 'var(--text-muted)';
-                document.getElementById('txCategory').innerHTML = EXPENSE_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+                expBtn.style.background = 'var(--danger)'; expBtn.style.color = '#fff';
+                incBtn.style.background = 'transparent'; incBtn.style.color = 'var(--text-muted)';
             } else {
-                btnInc.style.backgroundColor = 'var(--secondary)';
-                btnInc.style.color = '#1A120E';
-                btnExp.style.backgroundColor = 'transparent';
-                btnExp.style.color = 'var(--text-muted)';
-                document.getElementById('txCategory').innerHTML = INCOME_CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+                incBtn.style.background = 'var(--secondary)'; incBtn.style.color = '#1A120E';
+                expBtn.style.background = 'transparent'; expBtn.style.color = 'var(--text-muted)';
             }
+            const cats = type === 'expense' ? EXPENSE_CATS : INCOME_CATS;
+            document.getElementById('txCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
         }
 
         function openTxModal() {
@@ -745,245 +730,178 @@
 
         function saveTx() {
             const amount = Number(document.getElementById('txAmount').value);
-            if (!amount || amount <= 0) return showToast('Vui lòng nhập số tiền hợp lệ');
-            const date = document.getElementById('txDate').value || toDateStr();
+            if (!amount || amount <= 0) return showToast('Nhập số tiền hợp lệ!');
             state.transactions.push({
                 id: genId(),
                 type: currentTxType,
                 amount,
-                date,
+                date: document.getElementById('txDate').value || toDateStr(),
                 category: document.getElementById('txCategory').value,
-                note: document.getElementById('txNote').value.trim() || document.getElementById('txCategory').value
+                note: document.getElementById('txNote').value.trim()
             });
-            saveState(); closeModal('txModal');
-            document.getElementById('financeMonthFilter').value = date.slice(0, 7);
+            saveState();
+            closeModal('txModal');
             renderFinance();
-            showToast('Đã ghi nhận giao dịch');
+            showToast('Đã lưu giao dịch!');
         }
 
         function deleteTx(id) {
+            if (!confirm('Xóa giao dịch này?')) return;
             state.transactions = state.transactions.filter(x => x.id !== id);
-            saveState(); renderFinance(); showToast('Đã xóa giao dịch');
+            saveState();
+            renderFinance();
+            showToast('Đã xóa');
         }
 
         function renderFinance() {
-            const month = document.getElementById('financeMonthFilter').value;
-            const list = state.transactions
-                .filter(t => t.date.startsWith(month))
-                .sort((a, b) => b.date.localeCompare(a.date));
+            const monthInput = document.getElementById('financeMonthFilter');
+            if (!monthInput.value) monthInput.value = toDateStr().slice(0, 7);
+            const month = monthInput.value;
 
-            let inc = 0, exp = 0;
-            const catTotals = {};
-            EXPENSE_CATS.forEach(c => catTotals[c] = 0);
+            const list = (state.transactions || [])
+                .filter(t => (t.date || '').startsWith(month))
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
+            let income = 0, expense = 0;
+            const byCat = {};
             list.forEach(t => {
-                if (t.type === 'income') inc += t.amount;
+                if (t.type === 'income') income += Number(t.amount);
                 else {
-                    exp += t.amount;
-                    catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+                    expense += Number(t.amount);
+                    byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount);
                 }
             });
 
-            const net = inc - exp;
-            const netEl = document.getElementById('finNet');
-            netEl.textContent = (net >= 0 ? '' : '-') + formatVND(Math.abs(net));
-            netEl.style.color = net >= 0 ? 'var(--primary)' : '#FF4D42';
-            document.getElementById('finIncome').textContent = '+' + formatVND(inc);
-            document.getElementById('finExpense').textContent = '-' + formatVND(exp);
+            document.getElementById('finIncome').textContent = '+' + formatVND(income);
+            document.getElementById('finExpense').textContent = '-' + formatVND(expense);
+            document.getElementById('finNet').textContent = formatVND(income - expense);
 
-            // Render Bar Chart
             const chartEl = document.getElementById('expenseChart');
-            if (exp === 0) {
-                chartEl.innerHTML = `<div class="text-[11px] text-muted text-center py-2">Chưa có khoản chi nào trong tháng này</div>`;
-            } else {
-                const sortedCats = Object.entries(catTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-                chartEl.innerHTML = sortedCats.map(([cat, val]) => {
-                    const pct = Math.round((val / exp) * 100);
-                    const color = CAT_COLORS[cat] || 'var(--primary)';
-                    return `
+            const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+            chartEl.innerHTML = entries.length ? entries.map(([cat, val]) => {
+                const pct = expense ? Math.round(val / expense * 100) : 0;
+                const color = CAT_COLORS[cat] || 'var(--primary)';
+                return `
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
                             <span class="font-medium">${cat}</span>
-                            <span class="font-semibold text-muted">${formatVND(val)} (${pct}%)</span>
+                            <span class="text-muted">${formatVND(val)} (${pct}%)</span>
                         </div>
-                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
-                            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
-                        </div>
-                    </div>`;
-                }).join('');
-            }
-
-            // Group transactions by date
-            const txList = document.getElementById('txList');
-            if (!list.length) {
-                txList.innerHTML = `<div class="text-center py-6 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Không có giao dịch trong tháng ${month}</div>`;
-                return;
-            }
-            const grouped = {};
-            list.forEach(t => { (grouped[t.date] ||= []).push(t); });
-
-            txList.innerHTML = Object.entries(grouped).map(([date, items]) => {
-                const [, m, d] = date.split('-');
-                const rows = items.map((t, idx) => `
-                    <div class="flex items-center justify-between py-2 gap-2" style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''}">
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold truncate">${t.note}</div>
-                            <div class="text-[10px] text-muted">${t.category}</div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-xs font-bold" style="color: ${t.type === 'income' ? 'var(--secondary)' : 'var(--danger)'};">
-                                ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
-                            </span>
-                            <button onclick="deleteTx('${t.id}')" class="p-1 text-muted" style="--hover-color: var(--danger);" title="Xóa">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            </button>
-                        </div>
-                    </div>`).join('');
-                return `
-                <div class="surface rounded-xl px-3 py-2">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-muted pb-1">Ngày ${d}/${m}</div>
-                    ${rows}
-                </div>`;
-            }).join('');
-        }
-
-        // ================= TAB 3: BIG GOALS =================
-        function renderGoals() {
-            const list = state.goals;
-            document.getElementById('goalsCount').textContent = `${list.length} mục tiêu đang theo dõi`;
-            const container = document.getElementById('goalsList');
-            if (!list.length) {
-                container.innerHTML = `<div class="text-center py-8 text-xs text-muted surface rounded-xl" style="border-style: dashed;">Chưa có mục tiêu lớn. Nhấn "Thêm mục tiêu" để bắt đầu.</div>`;
-                return;
-            }
-
-            const today = new Date(toDateStr() + 'T00:00:00');
-            container.innerHTML = list.map(g => {
-                const dead = new Date(g.deadline + 'T00:00:00');
-                const daysLeft = Math.ceil((dead - today) / (1000 * 60 * 60 * 24));
-                const daysBadge = daysLeft >= 0
-                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: var(--primary-soft); color: var(--primary);">Còn ${daysLeft} ngày</span>`
-                    : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: rgba(230, 30, 20, 0.14); color: var(--danger);">Quá hạn ${Math.abs(daysLeft)} ngày</span>`;
-
-                let pct = 0;
-                if (g.reverse) {
-                    const start = g.start ?? g.current;
-                    const totalDiff = start - g.target;
-                    pct = totalDiff > 0 ? ((start - g.current) / totalDiff) * 100 : (g.current <= g.target ? 100 : 0);
-                } else {
-                    pct = g.target > 0 ? (g.current / g.target) * 100 : 0;
-                }
-                pct = Math.max(0, Math.min(100, Math.round(pct)));
-
-                return `
-                <div class="surface rounded-xl p-3 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <h3 class="text-xs font-bold leading-snug">${g.title}</h3>
-                            <div class="flex items-center gap-1.5 mt-1">
-                                <span class="text-[10px] text-muted">Hạn: ${g.deadline.split('-').reverse().join('/')}</span>
-                                ${daysBadge}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-0.5 shrink-0">
-                            <button onclick="openGoalModal('${g.id}')" class="p-1 text-muted surface-hover rounded" title="Sửa">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                            </button>
-                            <button onclick="deleteGoal('${g.id}')" class="p-1 surface-hover rounded" style="color: var(--danger);" title="Xóa">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-                            </button>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--surface-hover);">
+                            <div class="h-full rounded-full" style="width:${pct}%; background:${color};"></div>
                         </div>
                     </div>
+                `;
+            }).join('') : `<div class="text-[11px] text-muted text-center py-2">Chưa có khoản chi nào tháng này.</div>`;
 
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-semibold">${g.current} / ${g.target} ${g.unit || ''}</span>
-                            <span class="font-bold" style="color: var(--primary);">${pct}%</span>
-                        </div>
-                        <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
-                            <div class="h-full progress-gradient rounded-full transition-all duration-300" style="width:${pct}%"></div>
-                        </div>
+            const txEl = document.getElementById('txList');
+            txEl.innerHTML = list.length ? list.map(t => `
+                <div class="surface rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold truncate">${t.note || t.category}</div>
+                        <div class="text-[10px] text-muted">${t.date} • ${t.category}</div>
                     </div>
-
-                    <div class="flex items-center justify-end gap-1.5 pt-0.5">
-                        <button onclick="adjustGoal('${g.id}', -1)" class="w-8 h-7 rounded-lg btn-muted text-xs font-bold active:scale-95 transition">-</button>
-                        <input type="number" step="any" value="${g.current}" onchange="setGoalCurrent('${g.id}', this.value)" class="w-16 h-7 text-center rounded-lg surface-input text-xs font-semibold">
-                        <button onclick="adjustGoal('${g.id}', 1)" class="w-8 h-7 rounded-lg btn-primary text-xs font-bold active:scale-95 transition">+</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold" style="color:${t.type === 'income' ? 'var(--secondary)' : 'var(--danger)'};">
+                            ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
+                        </span>
+                        <button onclick="deleteTx('${t.id}')" class="text-muted text-sm leading-none">&times;</button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>
+            `).join('') : `<div class="surface rounded-xl p-6 text-center text-xs text-muted">Chưa có giao dịch trong tháng.</div>`;
         }
 
-        function adjustGoal(id, dir) {
-            const g = state.goals.find(x => x.id === id);
-            if (!g) return;
-            const step = Number(g.step) || 1;
-            g.current = Math.round((Number(g.current) + dir * step) * 100) / 100;
-            if (!g.reverse && g.current < 0) g.current = 0;
-            saveState(); renderGoals();
-        }
-
-        function setGoalCurrent(id, val) {
-            const g = state.goals.find(x => x.id === id);
-            if (!g) return;
-            const num = Number(val);
-            if (!isNaN(num)) { g.current = num; saveState(); renderGoals(); }
-        }
-
-        function deleteGoal(id) {
-            state.goals = state.goals.filter(x => x.id !== id);
-            saveState(); renderGoals(); showToast('Đã xóa mục tiêu');
-        }
-
-        function openGoalModal(id = '') {
-            document.getElementById('goalId').value = id;
-            if (id) {
-                const g = state.goals.find(x => x.id === id);
-                if (!g) return;
-                document.getElementById('goalModalTitle').textContent = 'Chỉnh sửa mục tiêu';
-                document.getElementById('goalTitle').value = g.title;
-                document.getElementById('goalDeadline').value = g.deadline;
-                document.getElementById('goalUnit').value = g.unit || '';
-                document.getElementById('goalCurrent').value = g.current;
-                document.getElementById('goalTarget').value = g.target;
-                document.getElementById('goalStep').value = g.step || 1;
-                document.getElementById('goalReverse').checked = !!g.reverse;
-            } else {
-                const next = new Date(); next.setDate(next.getDate() + 60);
-                document.getElementById('goalModalTitle').textContent = 'Thêm mục tiêu lớn';
-                document.getElementById('goalTitle').value = '';
-                document.getElementById('goalDeadline').value = toDateStr(next);
-                document.getElementById('goalUnit').value = '';
-                document.getElementById('goalCurrent').value = 0;
-                document.getElementById('goalTarget').value = 100;
-                document.getElementById('goalStep').value = 1;
-                document.getElementById('goalReverse').checked = false;
-            }
+        // ================= TAB 3: GOALS =================
+        function openGoalModal() {
+            document.getElementById('goalId').value = '';
+            document.getElementById('goalTitle').value = '';
+            document.getElementById('goalDeadline').value = toDateStr();
+            document.getElementById('goalUnit').value = '';
+            document.getElementById('goalCurrent').value = 0;
+            document.getElementById('goalTarget').value = 100;
+            document.getElementById('goalStep').value = 1;
+            document.getElementById('goalReverse').checked = false;
             openModal('goalModal');
         }
 
         function saveGoal() {
-            const id = document.getElementById('goalId').value;
             const title = document.getElementById('goalTitle').value.trim();
-            if (!title) return showToast('Vui lòng nhập tên mục tiêu');
+            if (!title) return showToast('Vui lòng nhập tên mục tiêu!');
             const current = Number(document.getElementById('goalCurrent').value) || 0;
-            const target = Number(document.getElementById('goalTarget').value) || 0;
-            const payload = {
+            state.goals.push({
+                id: genId(),
                 title,
-                deadline: document.getElementById('goalDeadline').value || toDateStr(),
+                deadline: document.getElementById('goalDeadline').value,
                 unit: document.getElementById('goalUnit').value.trim(),
                 current,
-                target,
+                start: current,
+                target: Number(document.getElementById('goalTarget').value) || 1,
                 step: Number(document.getElementById('goalStep').value) || 1,
                 reverse: document.getElementById('goalReverse').checked
-            };
-            if (id) {
-                const idx = state.goals.findIndex(x => x.id === id);
-                if (idx > -1) state.goals[idx] = { ...state.goals[idx], ...payload };
-            } else {
-                state.goals.push({ id: genId(), start: current, ...payload });
+            });
+            saveState();
+            closeModal('goalModal');
+            renderGoals();
+            showToast('Đã thêm mục tiêu!');
+        }
+
+        function stepGoal(id, dir) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            g.current = Math.round((Number(g.current) + dir * (Number(g.step) || 1)) * 100) / 100;
+            saveState();
+            renderGoals();
+        }
+
+        function deleteGoal(id) {
+            if (!confirm('Xóa mục tiêu này?')) return;
+            state.goals = state.goals.filter(x => x.id !== id);
+            saveState();
+            renderGoals();
+            showToast('Đã xóa');
+        }
+
+        function renderGoals() {
+            const list = state.goals || [];
+            document.getElementById('goalsCount').textContent = `${list.length} mục tiêu đang theo dõi`;
+            const el = document.getElementById('goalsList');
+            if (!list.length) {
+                el.innerHTML = `<div class="surface rounded-xl p-6 text-center text-xs text-muted">Chưa có mục tiêu nào.</div>`;
+                return;
             }
-            saveState(); closeModal('goalModal'); renderGoals(); showToast('Đã lưu mục tiêu');
+            el.innerHTML = list.map(g => {
+                let pct = 0;
+                if (g.reverse) {
+                    const total = (g.start || g.current) - g.target;
+                    pct = total > 0 ? Math.round(((g.start || g.current) - g.current) / total * 100) : 0;
+                } else {
+                    const total = g.target - (g.start || 0);
+                    pct = total > 0 ? Math.round((g.current - (g.start || 0)) / total * 100) : 0;
+                }
+                pct = Math.max(0, Math.min(100, pct));
+                return `
+                    <div class="surface rounded-xl p-3 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold">${g.title}</div>
+                                <div class="text-[10px] text-muted">Hạn: ${g.deadline || 'Chưa đặt'}</div>
+                            </div>
+                            <button onclick="deleteGoal('${g.id}')" class="text-muted text-sm leading-none">&times;</button>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-semibold">${g.current} / ${g.target} ${g.unit || ''}</span>
+                            <span class="font-bold" style="color: var(--primary);">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-hover);">
+                            <div class="h-full progress-gradient rounded-full transition-all" style="width:${pct}%;"></div>
+                        </div>
+                        <div class="flex justify-end gap-1.5 pt-1">
+                            <button onclick="stepGoal('${g.id}', -1)" class="px-2.5 py-1 rounded-lg btn-muted text-xs font-bold">-${g.step || 1}</button>
+                            <button onclick="stepGoal('${g.id}', 1)" class="px-2.5 py-1 rounded-lg btn-soft text-xs font-bold">+${g.step || 1}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // ================= BACKUP / RESTORE =================
@@ -995,7 +913,7 @@
             a.download = `personal-life-hub-${toDateStr()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Đã xuất file JSON');
+            showToast('Đã xuất file JSON!');
         }
 
         function importData(e) {
@@ -1004,66 +922,48 @@
             const reader = new FileReader();
             reader.onload = ev => {
                 try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (Array.isArray(parsed.tasks) && Array.isArray(parsed.transactions) && Array.isArray(parsed.goals)) {
-                        state = parsed;
+                    const data = JSON.parse(ev.target.result);
+                    if (data.tasks && data.transactions && data.goals) {
+                        state = data;
                         saveState();
-                        renderAll();
+                        renderSchedule(); renderFinance(); renderGoals();
                         closeModal('settingsModal');
-                        showToast('Đã khôi phục dữ liệu thành công');
-                    } else {
-                        showToast('File JSON không đúng định dạng');
-                    }
-                } catch {
-                    showToast('Lỗi đọc file JSON');
-                }
+                        showToast('Đã khôi phục dữ liệu!');
+                    } else showToast('File không đúng định dạng!');
+                } catch { showToast('Lỗi đọc file JSON!'); }
             };
             reader.readAsText(file);
-            e.target.value = '';
         }
 
         function clearAllData() {
+            if (!confirm('Xóa toàn bộ dữ liệu hiện tại?')) return;
             state = { tasks: [], transactions: [], goals: [] };
-            saveState(); renderAll(); closeModal('settingsModal');
-            showToast('Đã xóa trắng toàn bộ dữ liệu');
+            saveState();
+            renderSchedule(); renderFinance(); renderGoals();
+            closeModal('settingsModal');
+            showToast('Đã xóa trắng!');
         }
 
         function restoreSampleData() {
+            if (!confirm('Nạp lại dữ liệu mẫu?')) return;
             state = getSampleData();
-            saveState(); renderAll(); closeModal('settingsModal');
-            showToast('Đã nạp lại dữ liệu mẫu');
+            saveState();
+            renderSchedule(); renderFinance(); renderGoals();
+            closeModal('settingsModal');
+            showToast('Đã nạp dữ liệu mẫu!');
         }
 
-        // ================= MODAL HELPERS =================
-        function openModal(id) {
-            const el = document.getElementById(id);
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
-        document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
-
-        // ================= BOOT =================
-        function renderAll() {
-            renderSchedule();
-            renderFinance();
-            renderGoals();
-        }
-
+        // ================= INIT =================
         initTheme();
+        initNav();
         updateHeaderDate();
-        initTabs();
-        initFinance();
-        renderAll();
+        renderSchedule();
+        renderFinance();
+        renderGoals();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(console.error);
+        }
     </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(console.error);
-  }
-</script>
 </body>
 </html>
