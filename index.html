@@ -6,52 +6,61 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#EA5115">
+    <meta name="theme-color" content="#14213D">
+
+    <!-- Logo, Favicon & PWA Icon (chỉnh lại đường dẫn nếu thư mục của bạn khác tên) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
-    <title>Personal Life Hub</title>
+
+    <title>PLH-Marty | Personal Life Hub</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* ================= CUSTOM COLOR PALETTE ================= */
+        /* ================= PLH-MARTY BRAND COLOR PALETTE ================= */
         :root {
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
 
-            /* Light Mode - Tông kem ấm kết hợp Nâu đất & Cam */
-            --bg: #FAF6F1;
+            /* Light Mode - Sáng sạch với điểm nhấn Prussian Blue & Orange */
+            --bg: #F5F6F8;
             --surface: #FFFFFF;
-            --surface-hover: #F3ECE2;
-            --border: #E5D9C8;
-            --text: #3A2013;
-            --text-muted: #7C5C49;
+            --surface-hover: #E5E5E5; /* Alabaster Grey */
+            --border: #E5E5E5;        /* Alabaster Grey */
+            --text: #000000;          /* Black */
+            --text-muted: #4A5568;
 
-            /* Màu chủ đạo từ ảnh mẫu */
-            --primary: #EA5115;
-            --primary-soft: rgba(234, 81, 21, 0.12);
-            --secondary: #D4B445;
-            --sand: #E9C46A;
-            --accent: #7B30A2;
-            --danger: #E61E14;
-            --brown: #6E3B23;
+            /* Màu chủ đạo thương hiệu PLH-Marty */
+            --primary: #FCA311;       /* Orange */
+            --primary-text: #000000;  /* Chữ đen trên nền cam cho dễ đọc */
+            --primary-soft: rgba(252, 163, 17, 0.14);
+            --brand-blue: #14213D;    /* Prussian Blue */
+            --secondary: #14213D;
+            --sand: #FCA311;
+            --accent: #3B82F6;
+            --danger: #E63946;
+            --brown: #4A5568;
         }
 
         [data-theme="dark"] {
-            /* Dark Mode - Tông nâu đen Espresso sang trọng */
-            --bg: #1A120E;
-            --surface: #261A14;
-            --surface-hover: #33231B;
-            --border: #422D22;
-            --text: #FAF6F1;
-            --text-muted: #BCA595;
+            /* Dark Mode - Sang trọng với Prussian Blue & Black */
+            --bg: #000000;            /* Black */
+            --surface: #14213D;       /* Prussian Blue */
+            --surface-hover: #1E3056;
+            --border: #253863;
+            --text: #FFFFFF;          /* White */
+            --text-muted: #E5E5E5;    /* Alabaster Grey */
 
-            /* Tăng nhẹ độ sáng của các màu nhấn trên nền tối */
-            --primary: #FF6B2B;
-            --primary-soft: rgba(255, 107, 43, 0.18);
-            --secondary: #E8C547;
-            --sand: #F2D27C;
-            --accent: #A04FD0;
-            --danger: #FF3B30;
-            --brown: #8C5135;
+            /* Màu nhấn nổi bật trên nền tối */
+            --primary: #FCA311;       /* Orange */
+            --primary-text: #000000;
+            --primary-soft: rgba(252, 163, 17, 0.18);
+            --brand-blue: #14213D;
+            --secondary: #4ADE80;     /* Xanh lá cho khoản Thu trên nền tối dễ phân biệt */
+            --sand: #FCA311;
+            --accent: #60A5FA;
+            --danger: #FF4D4F;
+            --brown: #94A3B8;
         }
 
         /* ================= BASE & MOBILE OPTIMIZATIONS ================= */
@@ -89,22 +98,26 @@
         }
         .btn-primary {
             background-color: var(--primary);
-            color: #FFFFFF;
+            color: var(--primary-text);
+            font-weight: 700;
         }
         .btn-primary:hover {
-            filter: brightness(1.08);
+            filter: brightness(1.06);
         }
         .btn-soft {
             background-color: var(--primary-soft);
             color: var(--primary);
-            border: 1px solid rgba(234, 81, 21, 0.25);
+            border: 1px solid rgba(252, 163, 17, 0.35);
         }
         .btn-muted {
             background-color: var(--surface-hover);
             color: var(--text);
         }
         .progress-gradient {
-            background: linear-gradient(90deg, var(--primary) 0%, var(--sand) 100%);
+            background: linear-gradient(90deg, #14213D 0%, #FCA311 100%);
+        }
+        [data-theme="dark"] .progress-gradient {
+            background: linear-gradient(90deg, #FCA311 0%, #FFD166 100%);
         }
 
         .pt-safe { padding-top: max(0.75rem, var(--sat)); }
@@ -124,23 +137,23 @@
 
         /* Header & Bottom Nav Glass */
         .app-header {
-            background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+            background-color: color-mix(in srgb, var(--surface) 94%, transparent);
             border-bottom: 1px solid var(--border);
         }
         .app-nav {
-            background-color: color-mix(in srgb, var(--surface) 95%, transparent);
+            background-color: color-mix(in srgb, var(--surface) 96%, transparent);
             border-top: 1px solid var(--border);
         }
 
         /* Finance Summary Card */
         .finance-card {
-            background: linear-gradient(135deg, #261A14 0%, #3A2013 100%);
-            border: 1px solid var(--brown);
-            color: #FAF6F1;
+            background: linear-gradient(135deg, #14213D 0%, #000000 100%);
+            border: 1px solid rgba(252, 163, 17, 0.35);
+            color: #FFFFFF;
         }
         [data-theme="dark"] .finance-card {
-            background: linear-gradient(135deg, #261A14 0%, #1F140E 100%);
-            border: 1px solid var(--border);
+            background: linear-gradient(135deg, #14213D 0%, #0B1324 100%);
+            border: 1px solid #253863;
         }
 
         /* Custom checkbox */
@@ -154,19 +167,23 @@
     <!-- ================= HEADER ================= -->
     <header class="app-header sticky top-0 z-30 backdrop-blur-md px-3.5 pb-2.5 pt-safe">
         <div class="max-w-lg mx-auto flex items-center justify-between">
-            <div>
-                <h1 id="headerTitle" class="text-base font-bold tracking-tight leading-tight">
-                    Lịch hằng ngày
-                </h1>
-                <p id="headerDate" class="text-[11px] font-medium text-muted">
-                    Đang tải ngày...
-                </p>
+            <div class="flex items-center gap-2.5">
+                <!-- Logo PLH-Marty -->
+                <img src="./assets/logo-navbar.png" alt="PLH-Marty" class="w-9 h-9 rounded-xl object-cover border" style="border-color: var(--primary);" onerror="this.style.display='none'">
+                <div>
+                    <h1 id="headerTitle" class="text-base font-bold tracking-tight leading-tight">
+                        Lịch hằng ngày
+                    </h1>
+                    <p id="headerDate" class="text-[11px] font-medium text-muted">
+                        Đang tải ngày...
+                    </p>
+                </div>
             </div>
             <div class="flex items-center gap-1.5">
                 <!-- Toggle Theme -->
                 <button id="btnTheme" title="Đổi giao diện Sáng/Tối" class="p-2 rounded-lg surface-hover active:scale-95 transition">
-                    <svg id="iconSun" class="w-4 h-4 hidden" style="color: var(--sand);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                    <svg id="iconMoon" class="w-4 h-4" style="color: var(--brown);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg id="iconSun" class="w-4 h-4 hidden" style="color: var(--primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg id="iconMoon" class="w-4 h-4" style="color: var(--brand-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
                 <!-- Settings / Backup Modal Trigger -->
                 <button id="btnSettings" title="Cài đặt & Sao lưu" class="p-2 rounded-lg surface-hover active:scale-95 transition text-muted">
@@ -184,7 +201,6 @@
 
         <!-- ========== TAB 1: DAILY SCHEDULE ========== -->
         <section id="tab-schedule" class="tab-pane active space-y-2.5">
-            <!-- Date Picker & Quick Stats Bar -->
             <div class="surface rounded-xl p-2.5 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1">
                     <button onclick="changeScheduleDate(-1)" class="p-1.5 rounded-lg btn-muted active:scale-95 transition">
@@ -208,46 +224,41 @@
                 </div>
             </div>
 
-            <!-- Thin Progress Bar -->
             <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--surface-hover);">
                 <div id="scheduleProgressBar" class="h-full progress-gradient transition-all duration-300" style="width: 0%"></div>
             </div>
 
-            <!-- Task List Container -->
             <div id="taskList" class="space-y-1.5"></div>
         </section>
 
         <!-- ========== TAB 2: FINANCE (THU - CHI) ========== -->
         <section id="tab-finance" class="tab-pane space-y-2.5">
-            <!-- Month Filter & Quick Add -->
             <div class="flex items-center justify-between gap-2">
                 <input type="month" id="financeMonthFilter" onchange="renderFinance()" class="surface rounded-xl px-2.5 py-1.5 text-xs font-semibold outline-none">
-                <button onclick="openTxModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs font-semibold shadow-sm active:scale-95 transition">
+                <button onclick="openTxModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs shadow-sm active:scale-95 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                     Ghi chép Thu/Chi
                 </button>
             </div>
 
-            <!-- Summary Card -->
             <div class="finance-card rounded-xl p-3 shadow-md">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-medium" style="color: #BCA595;">Số dư ròng tháng</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background-color: rgba(255, 107, 43, 0.2); color: #FF6B2B;">VND</span>
+                    <span class="text-[11px] font-medium" style="color: #E5E5E5;">Số dư ròng tháng</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background-color: rgba(252, 163, 17, 0.2); color: #FCA311;">VND</span>
                 </div>
-                <div id="finNet" class="text-xl font-bold tracking-tight mb-2.5" style="color: #FF6B2B;">0 đ</div>
-                <div class="grid grid-cols-2 gap-2 pt-2" style="border-top: 1px solid rgba(229, 217, 200, 0.16);">
+                <div id="finNet" class="text-xl font-bold tracking-tight mb-2.5" style="color: #FCA311;">0 đ</div>
+                <div class="grid grid-cols-2 gap-2 pt-2" style="border-top: 1px solid rgba(229, 229, 229, 0.2);">
                     <div>
-                        <div class="text-[10px]" style="color: #BCA595;">Tổng Thu</div>
-                        <div id="finIncome" class="text-xs font-bold" style="color: var(--secondary);">+0 đ</div>
+                        <div class="text-[10px]" style="color: #E5E5E5;">Tổng Thu</div>
+                        <div id="finIncome" class="text-xs font-bold" style="color: #4ADE80;">+0 đ</div>
                     </div>
                     <div class="text-right">
-                        <div class="text-[10px]" style="color: #BCA595;">Tổng Chi</div>
-                        <div id="finExpense" class="text-xs font-bold" style="color: #FF4D42;">-0 đ</div>
+                        <div class="text-[10px]" style="color: #E5E5E5;">Tổng Chi</div>
+                        <div id="finExpense" class="text-xs font-bold" style="color: #FF4D4F;">-0 đ</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Category Breakdown Horizontal Bar Chart -->
             <div class="surface rounded-xl p-3">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold">Tỷ trọng chi tiêu</h3>
@@ -256,7 +267,6 @@
                 <div id="expenseChart" class="space-y-2"></div>
             </div>
 
-            <!-- Transaction History -->
             <div id="txList" class="space-y-2"></div>
         </section>
 
@@ -264,7 +274,7 @@
         <section id="tab-goals" class="tab-pane space-y-2.5">
             <div class="flex items-center justify-between">
                 <div class="text-xs font-semibold text-muted" id="goalsCount">0 mục tiêu đang theo dõi</div>
-                <button onclick="openGoalModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs font-semibold shadow-sm active:scale-95 transition">
+                <button onclick="openGoalModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary text-xs shadow-sm active:scale-95 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                     Thêm mục tiêu
                 </button>
@@ -327,7 +337,7 @@
             </div>
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('taskModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
-                <button onclick="saveTask()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu công việc</button>
+                <button onclick="saveTask()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs">Lưu công việc</button>
             </div>
         </div>
     </div>
@@ -363,7 +373,7 @@
             </div>
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('txModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
-                <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu giao dịch</button>
+                <button onclick="saveTx()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs">Lưu giao dịch</button>
             </div>
         </div>
     </div>
@@ -410,7 +420,7 @@
             </div>
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('goalModal')" class="flex-1 py-2.5 rounded-xl btn-muted text-xs font-semibold">Hủy</button>
-                <button onclick="saveGoal()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-semibold">Lưu mục tiêu</button>
+                <button onclick="saveGoal()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs">Lưu mục tiêu</button>
             </div>
         </div>
     </div>
@@ -426,7 +436,7 @@
                 Dữ liệu được lưu hoàn toàn offline trên trình duyệt (localStorage). Hãy thường xuyên xuất file JSON để dự phòng.
             </p>
             <div class="space-y-2">
-                <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-primary text-xs font-semibold active:scale-95 transition">
+                <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl btn-primary text-xs active:scale-95 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Xuất dữ liệu sao lưu (.json)
                 </button>
@@ -436,7 +446,7 @@
                     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
                 </label>
                 <div class="pt-2 flex gap-2" style="border-top: 1px solid var(--border);">
-                    <button onclick="clearAllData()" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background-color: rgba(230, 30, 20, 0.12); color: var(--danger); border: 1px solid rgba(230, 30, 20, 0.25);">Xóa trắng dữ liệu</button>
+                    <button onclick="clearAllData()" class="flex-1 py-2 rounded-xl text-xs font-semibold" style="background-color: rgba(230, 57, 70, 0.14); color: var(--danger); border: 1px solid rgba(230, 57, 70, 0.3);">Xóa trắng dữ liệu</button>
                     <button onclick="restoreSampleData()" class="flex-1 py-2 rounded-xl btn-muted text-xs font-semibold">Nạp lại mẫu</button>
                 </div>
             </div>
@@ -444,7 +454,7 @@
     </div>
 
     <!-- Custom Toast Notification -->
-    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-200" style="background-color: var(--primary);">
+    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200" style="background-color: var(--primary); color: #000000;">
         Đã lưu!
     </div>
 
@@ -454,20 +464,20 @@
         const THEME_KEY = 'plh_theme';
 
         const TASK_CATEGORIES = {
-            work:     { label: 'Công việc', color: 'var(--accent)', bg: 'color-mix(in srgb, var(--accent) 16%, transparent)', border: 'color-mix(in srgb, var(--accent) 35%, transparent)' },
-            workout:  { label: 'Tập luyện', color: 'var(--primary)', bg: 'var(--primary-soft)', border: 'color-mix(in srgb, var(--primary) 35%, transparent)' },
-            personal: { label: 'Cá nhân',   color: 'var(--sand)',    bg: 'color-mix(in srgb, var(--sand) 18%, transparent)',   border: 'color-mix(in srgb, var(--sand) 40%, transparent)' },
-            rest:     { label: 'Nghỉ ngơi', color: 'var(--brown)',   bg: 'color-mix(in srgb, var(--brown) 18%, transparent)',  border: 'color-mix(in srgb, var(--brown) 35%, transparent)' }
+            work:     { label: 'Công việc', color: 'var(--accent)',  bg: 'color-mix(in srgb, var(--accent) 16%, transparent)',  border: 'color-mix(in srgb, var(--accent) 35%, transparent)' },
+            workout:  { label: 'Tập luyện', color: 'var(--primary)', bg: 'var(--primary-soft)',                                  border: 'color-mix(in srgb, var(--primary) 35%, transparent)' },
+            personal: { label: 'Cá nhân',   color: 'var(--secondary)', bg: 'color-mix(in srgb, var(--secondary) 16%, transparent)', border: 'color-mix(in srgb, var(--secondary) 35%, transparent)' },
+            rest:     { label: 'Nghỉ ngơi', color: 'var(--brown)',   bg: 'color-mix(in srgb, var(--brown) 18%, transparent)',   border: 'color-mix(in srgb, var(--brown) 35%, transparent)' }
         };
 
         const EXPENSE_CATS = ['Ăn uống', 'Di chuyển/Xăng', 'Gia đình', 'Cá nhân/Sức khỏe', 'Khác'];
         const INCOME_CATS = ['Lương / Thưởng', 'Kinh doanh / Làm thêm', 'Đầu tư', 'Khác'];
         const CAT_COLORS = {
-            'Ăn uống': 'var(--primary)',
-            'Di chuyển/Xăng': 'var(--accent)',
-            'Gia đình': 'var(--sand)',
-            'Cá nhân/Sức khỏe': 'var(--secondary)',
-            'Khác': 'var(--brown)'
+            'Ăn uống': '#FCA311',
+            'Di chuyển/Xăng': '#60A5FA',
+            'Gia đình': '#4ADE80',
+            'Cá nhân/Sức khỏe': '#F472B6',
+            'Khác': '#94A3B8'
         };
 
         function toDateStr(d = new Date()) {
@@ -713,7 +723,7 @@
                 expBtn.style.background = 'var(--danger)'; expBtn.style.color = '#fff';
                 incBtn.style.background = 'transparent'; incBtn.style.color = 'var(--text-muted)';
             } else {
-                incBtn.style.background = 'var(--secondary)'; incBtn.style.color = '#1A120E';
+                incBtn.style.background = 'var(--primary)'; incBtn.style.color = '#000000';
                 expBtn.style.background = 'transparent'; expBtn.style.color = 'var(--text-muted)';
             }
             const cats = type === 'expense' ? EXPENSE_CATS : INCOME_CATS;
@@ -910,7 +920,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `personal-life-hub-${toDateStr()}.json`;
+            a.download = `plh-marty-backup-${toDateStr()}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Đã xuất file JSON!');
